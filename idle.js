@@ -59,3 +59,13 @@
   window.addEventListener('pageshow', check);
   setInterval(check, Math.min(15000, MS / 4));
 })();
+
+/* Accueil du hub : tuiles ajoutées après coup (voir tuiles.js) */
+(function () {
+  var p = location.pathname.replace(/index\.html$/, '');
+  if (p !== '/airflux-hub/' || document.getElementById('airfluxTuiles')) return;
+  var s = document.createElement('script');
+  s.id = 'airfluxTuiles';
+  s.src = '/airflux-hub/tuiles.js?v=1';
+  document.head.appendChild(s);
+})();
