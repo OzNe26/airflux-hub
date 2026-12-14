@@ -112,7 +112,7 @@
     if (svg) svg.outerHTML = FIN.ico;
     grid.appendChild(leas);
     grid.appendChild(eco);
-    apres.parentNode.insertBefore(s, apres.nextSibling);
+    apres.parentNode.insertBefore(s, apres); // juste au-dessus de Technique
     return true;
   }
   function compteurs() {
