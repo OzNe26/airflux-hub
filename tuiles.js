@@ -66,11 +66,11 @@
   var FIN = {
     id: 'sec-finance',
     titre: 'Finance & économie',
-    desc: 'Location, financement et économies d’énergie à chiffrer pour le client.',
-    cartes: [BASE + 'leasecom/', '/economies/'],
+    desc: 'Location, financement, économies d’énergie et coût des fuites à chiffrer pour le client.',
+    cartes: [BASE + 'leasecom/', '/economies/', '/calculateur-fuites'],
     ico: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 10.8h6M7 13.4h6"/></svg>'
   };
-  function carte(h) { return document.querySelector(h.indexOf('http') === 0 ? 'a.card[href="' + h + '"]' : 'a.card[href$="' + h + '"]'); }
+  function carte(h) { return document.querySelector(h.indexOf('http') === 0 ? 'a.card[href="' + h + '"]' : 'a.card[href*="' + h + '"]'); }
   function feuilles(root, grid) {
     var out = [];
     root.querySelectorAll('*').forEach(function (e) {
@@ -112,6 +112,7 @@
     if (svg) svg.outerHTML = FIN.ico;
     grid.appendChild(leas);
     grid.appendChild(eco);
+    var fui = carte(FIN.cartes[2]); if (fui) grid.appendChild(fui);
     apres.parentNode.insertBefore(s, apres); // juste au-dessus de Technique
     return true;
   }
