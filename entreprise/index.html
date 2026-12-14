@@ -263,6 +263,56 @@ main{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!impo
 .backl{margin-bottom:12px}
 .grid2 .card{margin-top:0!important}
 .chart b{font-size:11.5px;color:var(--navy);font-weight:800;white-space:nowrap}
+
+/* ---- Analyse détaillée ---- */
+.kp6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
+.kp6 .kpi{background:#fff}
+.kp6 .kpi .v{font-size:19px;overflow:hidden;text-overflow:ellipsis}
+.kp6 .kpi .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:4px}
+.chb{border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px}
+.chb h3{font-size:13px;margin:0 0 2px;font-weight:800}
+.chb p{font-size:11.5px;color:var(--muted);margin:0 0 4px}
+.chb svg{display:block;width:100%;height:auto;overflow:visible}
+svg .ax{font-size:10.5px;fill:#64708a;font-weight:600;font-family:Montserrat,system-ui,sans-serif}
+svg .vl{font-size:10.5px;fill:#14213a;font-weight:800;font-family:Montserrat,system-ui,sans-serif}
+.ctip{position:fixed;z-index:6000;pointer-events:none;background:#14213a;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .12s;max-width:260px}
+.ctip.on{opacity:1}.ctip b{font-weight:800}
+.tview{margin-top:12px}
+.tview summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--navy)}
+.sc{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.sc .gr{flex:none;width:58px;height:58px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800}
+.sc .t b{font-size:17px}.sc .t div{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hb{display:grid;grid-template-columns:130px 1fr 52px;align-items:center;gap:8px 10px;font-size:13px}
+.hb span{color:var(--muted);font-weight:600}
+.hb .tr{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--navy);border-radius:0 4px 4px 0}
+.hb em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.hb small{grid-column:2/4;margin-top:-6px;font-size:11.5px;color:var(--muted)}
+#fmap{height:340px;border-radius:12px;border:1px solid var(--line);margin-top:4px;z-index:1}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:10px;font-weight:600}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 2px #fff,0 0 0 3px #c9d1de}
+.etl{display:flex;flex-direction:column;margin-top:6px}
+.etl>div{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.etl>div:first-child{border-top:0}
+.etl b{font-weight:700}.etl small{color:var(--muted);font-size:12px;display:block}
+.etl .km{flex:none;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.etl button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit}
+.etl button:hover b{color:var(--red)}
+.lab{display:flex;flex-wrap:wrap;gap:8px}
+.lab span{background:var(--soft);color:var(--navy);border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.tipbox{margin-top:12px;background:var(--okbg);color:#185f49;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.tl svg{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:900px){.kp6{grid-template-columns:repeat(3,minmax(0,1fr))}.ch3{grid-template-columns:1fr}}
+@media (max-width:600px){.kp6{grid-template-columns:repeat(2,minmax(0,1fr))}.hb{grid-template-columns:100px 1fr 46px}#fmap{height:260px}}
+@media print{
+  body.pf>.page{display:block!important;animation:none}
+  body.pf header,body.pf footer,body.pf #vl,body.pf main>div>.card:first-child,body.pf .noprint,body.pf .leaflet-control-container{display:none!important}
+  body.pf main{margin:0;padding:0;max-width:none}
+  body.pf .card{break-inside:avoid;border-color:#d5dbe5}
+  body.pf .tview{display:none}
+  body.pf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 @media (max-width:600px){.fin th,.fin td{padding:8px 5px;font-size:12.5px}.fh h2.nm{font-size:20px}}
 @media (max-width:760px){.grid2{grid-template-columns:1fr}.dl{grid-template-columns:120px 1fr}.dir{grid-template-columns:1fr}}
 </style>
@@ -393,12 +443,183 @@ function potential(e){
 const ICO_OK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>';
 const ICO_WA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>';
 
+
+/* ================= Analyse détaillée ================= */
+const TIP=document.createElement('div');TIP.className='ctip';document.body.appendChild(TIP);
+function tipMove(ev){const t=ev.target&&ev.target.closest&&ev.target.closest('[data-tip]');if(!t){TIP.classList.remove('on');return}
+  TIP.innerHTML=t.getAttribute('data-tip');TIP.classList.add('on');const w=TIP.offsetWidth,h=TIP.offsetHeight;let x=ev.clientX+14,y=ev.clientY+14;if(x+w>innerWidth-8)x=ev.clientX-w-14;if(y+h>innerHeight-8)y=ev.clientY-h-14;TIP.style.left=x+'px';TIP.style.top=y+'px'}
+document.addEventListener('pointermove',tipMove);document.addEventListener('pointerdown',tipMove);addEventListener('scroll',()=>TIP.classList.remove('on'),{passive:true});
+const tipA=h=>esc(h); // contenu HTML du tooltip, échappé pour l'attribut
+
+const GOOD='#13795b',BAD='#b42318',NAVY='#1e3560';
+function rbar(x,y,w,h,down){const r=Math.min(4,h,w/2);return down
+  ?`M${x},${y}V${y+h-r}Q${x},${y+h} ${x+r},${y+h}H${x+w-r}Q${x+w},${y+h} ${x+w},${y+h-r}V${y}Z`
+  :`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+function scale(vals,H,pt,pb){const ok=vals.filter(v=>v!=null&&isFinite(v));const mx=Math.max(0,...ok),mn=Math.min(0,...ok),rg=(mx-mn)||1,ih=H-pt-pb;return {y:v=>pt+(mx-v)/rg*ih,y0:pt+mx/rg*ih,ih,rg}}
+// indices à étiqueter : dernier, plus haut, plus bas (étiquettes sélectives)
+function pick(vals){const idx=vals.map((v,i)=>[v,i]).filter(a=>a[0]!=null);if(!idx.length)return new Set();const s=new Set([idx[idx.length-1][1]]);let a=idx[0],b=idx[0];idx.forEach(x=>{if(x[0]>a[0])a=x;if(x[0]<b[0])b=x});s.add(a[1]);if(b[0]<0)s.add(b[1]);return s}
+function barSVG(rows,vals,{color,fmt,name}){
+  const W=300,H=170,pl=4,pr=4,pt=20,pb=vals.some(v=>v!=null&&v<0)?38:22;
+  if(!vals.some(v=>v!=null))return '<div class="load">Non publié</div>';
+  const S=scale(vals,H,pt,pb),step=(W-pl-pr)/rows.length,bw=Math.min(38,step*.62),L=pick(vals);
+  let g='';
+  rows.forEach((r,i)=>{const v=vals[i],x=pl+step*i+(step-bw)/2,cx=x+bw/2;
+    g+=`<text x="${cx}" y="${H-5}" text-anchor="middle" class="ax">${r.y}</text>`;
+    if(v==null){g+=`<text x="${cx}" y="${S.y0-6}" text-anchor="middle" class="ax">n.c.</text>`;return}
+    const h=Math.max(2,Math.abs(v)/S.rg*S.ih),down=v<0,y=down?S.y0:S.y0-h,c=typeof color==='function'?color(v):color;
+    g+=`<path d="${rbar(x,y,bw,h,down)}" fill="${c}"/>`;
+    if(L.has(i))g+=`<text x="${cx}" y="${down?y+h+12:y-5}" text-anchor="middle" class="vl">${esc(fmt(v))}</text>`;
+    const p=i>0?vals[i-1]:null,ev=p!=null&&p!==0?(v-p)/Math.abs(p)*100:null;
+    g+=`<rect x="${pl+step*i}" y="0" width="${step}" height="${H}" fill="transparent" data-tip="${tipA(`<b>${name} ${r.y}</b><br>${fmt(v)}${ev!=null?`<br>${ev>=0?'+':''}${NF(ev,1)} % vs ${rows[i-1].y}`:''}`)}"/>`});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}"><line x1="${pl}" x2="${W-pr}" y1="${S.y0}" y2="${S.y0}" stroke="#c9d1de"/>${g}</svg>`;
+}
+function lineSVG(rows,vals,{fmt,name}){
+  const W=300,H=170,pl=10,pr=10,pt=20,pb=vals.some(v=>v!=null&&v<0)?38:22;
+  const ok=vals.map((v,i)=>[v,i]).filter(a=>a[0]!=null);
+  if(!ok.length)return '<div class="load">Non calculable</div>';
+  const S=scale(vals,H,pt,pb),step=(W-pl-pr)/Math.max(1,rows.length-1),X=i=>rows.length===1?W/2:pl+step*i,L=pick(vals);
+  const d=ok.map((a,k)=>(k?'L':'M')+X(a[1]).toFixed(1)+','+S.y(a[0]).toFixed(1)).join('');
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${S.y0}" y2="${S.y0}" stroke="#c9d1de" ${S.y0<H-pb-1?'stroke-dasharray="3 3"':''}/>`;
+  if(S.y0<H-pb-1)g+=`<text x="${W-pr}" y="${S.y0-4}" text-anchor="end" class="ax">0 %</text>`;
+  g+=`<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  rows.forEach((r,i)=>{g+=`<text x="${X(i)}" y="${H-5}" text-anchor="middle" class="ax">${r.y}</text>`});
+  ok.forEach(([v,i])=>{g+=`<circle cx="${X(i)}" cy="${S.y(v)}" r="4.5" fill="${v<0?BAD:NAVY}" stroke="#fff" stroke-width="2"/>`;
+    if(L.has(i))g+=`<text x="${X(i)}" y="${S.y(v)+(v<0?16:-9)}" text-anchor="middle" class="vl">${esc(fmt(v))}</text>`;
+    g+=`<rect x="${X(i)-Math.max(14,step/2)}" y="0" width="${Math.max(28,step)}" height="${H}" fill="transparent" data-tip="${tipA(`<b>${name} ${rows[i].y}</b><br>${fmt(v)}`)}"/>`});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)}">${g}</svg>`;
+}
+const pct=v=>(v>=0?'':'−')+NF(Math.abs(v),1)+' %';
+const smoney=v=>(v<0?'−':'')+money(Math.abs(v));
+
+function kpis(e,f){
+  const n=TRN[e.tranche_effectif_salarie]||0,age=years(e.date_creation);
+  const T=[];const k=(l,v,s)=>T.push(`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`);
+  if(f){const L=f.last,first=f.rows.find(r=>r.ca>0);
+    k('Chiffre d’affaires',money(L.ca),'exercice '+L.y);
+    let cg=null;if(first&&L.ca>0&&+L.y>+first.y)cg=(Math.pow(L.ca/first.ca,1/(L.y-first.y))-1)*100;
+    k('Croissance / an',cg==null?'—':(cg>=0?'+':'')+NF(cg,1)+' %',cg==null?'pas assez d’exercices':'moyenne '+first.y+'–'+L.y);
+    k('Résultat net',L.rn==null?'—':`<span class="${L.rn>=0?'pos':'neg'}">${smoney(L.rn)}</span>`,'exercice '+L.y);
+    k('Marge nette',L.ca&&L.rn!=null?pct(L.rn/L.ca*100):'—','résultat / CA');
+    k('CA par salarié',n>0&&L.ca?money(L.ca/n):'—',n>0?'estimation (tranche d’effectif)':'effectif inconnu');
+  }else{k('Chiffre d’affaires','—','comptes non publiés');k('Résultat net','—','comptes non publiés');}
+  k('Ancienneté',age!=null?age+' ans':'—',e.date_creation?'créée en '+new Date(e.date_creation).getFullYear():'');
+  k('Effectif',n?'≈ '+NF(n):'—',TR[e.tranche_effectif_salarie]||'non renseigné');
+  k('Établissements',NF(e.nombre_etablissements_ouverts||0),'ouverts sur '+NF(e.nombre_etablissements||0));
+  return '<div class="kp6">'+T.slice(0,6).join('')+'</div>';
+}
+
+function finCharts(f){
+  const R=f.rows;
+  const ca=R.map(r=>r.ca),rn=R.map(r=>r.rn),mg=R.map(r=>r.ca&&r.rn!=null?r.rn/r.ca*100:null);
+  return `<div class="ch3">
+   <div class="chb"><h3>Chiffre d’affaires</h3><p>par exercice</p>${barSVG(R,ca,{color:NAVY,fmt:money,name:'CA'})}</div>
+   <div class="chb"><h3>Résultat net</h3><p><span class="pos">bénéfice</span> · <span class="neg">perte</span></p>${barSVG(R,rn,{color:v=>v<0?BAD:GOOD,fmt:smoney,name:'Résultat net'})}</div>
+   <div class="chb"><h3>Marge nette</h3><p>résultat net / CA</p>${lineSVG(R,mg,{fmt:pct,name:'Marge nette'})}</div></div>`;
+}
+
+const toRad=x=>x*Math.PI/180;
+function km(a,b,c,d){const R=6371,dl=toRad(c-a),dn=toRad(d-b),h=Math.sin(dl/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function coords(e){const s=e.siege||{};const la=parseFloat(s.latitude),lo=parseFloat(s.longitude);return isFinite(la)&&isFinite(lo)?[la,lo]:null}
+function nearOurs(e,R=25){const c=coords(e);if(!c)return [];const mine=new Set(CUR.ours.map(p=>p.ref||p.n));
+  return OURS.filter(p=>p.la!=null&&!mine.has(p.ref||p.n)).map(p=>({p,d:km(c[0],c[1],p.la,p.lo)})).filter(x=>x.d<=R).sort((a,b)=>a.d-b.d)}
+
+function priority(e,vc,near){
+  const d=(e.activite_principale||'').slice(0,2),n=TRN[e.tranche_effectif_salarie]||0,o=e.nombre_etablissements_ouverts||0,cl=near.filter(x=>x.p.s==='cl').length;
+  const P=[
+    ['Secteur',POT_HI.includes(d)?30:POT_MID.includes(d)?18:6,30,POT_HI.includes(d)?'gros consommateur d’air':POT_MID.includes(d)?'consommateur moyen':'faible consommateur'],
+    ['Taille',n>=250?25:n>=50?20:n>=20?15:n>=10?10:n>=1?5:2,25,n?TR[e.tranche_effectif_salarie]:'effectif inconnu'],
+    ['Santé financière',{'v-ok':20,'v-wa':12,'v-na':10,'v-ko':0}[vc],20,{'v-ok':'saine','v-wa':'à surveiller','v-na':'comptes non publiés','v-ko':'fragile ou cessée'}[vc]],
+    ['Sites',o>=5?10:o>=2?7:o?4:0,10,NF(o)+' établissement(s) ouvert(s)'],
+    ['Clients proches',cl>=5?15:cl>=2?10:cl?6:2,15,cl?cl+' client(s) Airflux à moins de 25 km':'aucun client Airflux à moins de 25 km']];
+  const tot=P.reduce((s,x)=>s+x[1],0);
+  return {P,tot,grade:tot>=70?'A':tot>=45?'B':'C'};
+}
+function priorityHTML(pr){
+  return `<div class="sc"><div class="gr">${pr.grade}</div><div class="t"><b>${pr.tot} / 100</b><div>${pr.grade==='A'?'Cible prioritaire : à appeler en premier':pr.grade==='B'?'Cible intéressante':'Cible secondaire'}</div></div></div>
+  <div class="hb">${pr.P.map(x=>`<span>${x[0]}</span><div class="tr" data-tip="${tipA(`<b>${x[0]}</b><br>${x[1]} / ${x[2]} points<br>${esc(x[3])}`)}"><i style="width:${x[1]/x[2]*100}%"></i></div><em>${x[1]}/${x[2]}</em><small>${esc(x[3])}</small>`).join('')}</div>
+  <div class="note">Score indicatif calculé par l’outil (secteur, taille, santé financière, nombre de sites et clients Airflux autour). Il aide à prioriser, il ne remplace pas ton jugement.</div>`;
+}
+
+const LBL={bilan_ges_renseigne:'Bilan GES publié',egapro_renseignee:'Index Egapro publié',est_rge:'Certifiée RGE',est_ess:'Économie sociale et solidaire',est_societe_mission:'Société à mission',est_bio:'Certifiée bio',est_qualiopi:'Qualiopi',est_achats_responsables:'Label achats responsables',est_patrimoine_vivant:'Entreprise du patrimoine vivant',est_siae:'Structure d’insertion',est_service_public:'Service public',est_finess:'Établissement de santé (Finess)',est_alim_confiance:'Contrôles Alim’Confiance'};
+function labelsHTML(e){const c=e.complements||{};const L=Object.keys(LBL).filter(k=>c[k]).map(k=>LBL[k]);
+  if(c.liste_idcc&&c.liste_idcc.length)L.push('Convention collective IDCC '+c.liste_idcc.slice(0,3).join(', '));
+  let h=L.length?'<div class="lab">'+L.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'<div class="load">Aucun label ou engagement déclaré dans l’annuaire.</div>';
+  if(c.bilan_ges_renseigne)h+='<div class="tipbox"><b>Argument :</b> elle publie un bilan de gaz à effet de serre. Les économies d’énergie sur l’air comprimé (fuites, variation de vitesse, récupération de chaleur) parlent directement à ses objectifs.</div>';
+  else if(c.est_societe_mission||c.est_ess)h+='<div class="tipbox"><b>Argument :</b> entreprise engagée. Mets en avant la réduction de la consommation électrique et des émissions.</div>';
+  return h;
+}
+
+function timelineHTML(e,f){
+  const now=new Date(),y1=now.getFullYear()+1;const cr=e.date_creation?new Date(e.date_creation):null;
+  const b=Array.isArray(CUR.bod)?CUR.bod:[];
+  let y0=cr?cr.getFullYear():y1-10;b.forEach(x=>{const y=new Date(x.dateparution).getFullYear();if(y<y0)y0=y});if(f)f.rows.forEach(r=>{if(+r.y<y0)y0=+r.y});
+  if(y1-y0<6)y0=y1-6;
+  const W=640,H=120,pl=14,pr=14,ax=70,X=dt=>pl+((dt.getFullYear()+dt.getMonth()/12+dt.getDate()/365)-y0)/(y1-y0)*(W-pl-pr);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${ax}" y2="${ax}" stroke="#c9d1de" stroke-width="2"/>`;
+  const span=y1-y0,stepY=span>40?10:span>20?5:span>10?2:1;
+  for(let y=Math.ceil(y0/stepY)*stepY;y<=y1;y+=stepY){const x=X(new Date(y,0,1));g+=`<line x1="${x}" x2="${x}" y1="${ax-4}" y2="${ax+4}" stroke="#c9d1de"/><text x="${x}" y="${ax+20}" text-anchor="middle" class="ax">${y}</text>`}
+  if(cr){const x=X(cr);g+=`<path d="M${x},${ax-9}L${x+9},${ax}L${x},${ax+9}L${x-9},${ax}Z" fill="${NAVY}" stroke="#fff" stroke-width="2" data-tip="${tipA('<b>Création</b><br>'+fdate(e.date_creation))}"/><text x="${x}" y="${ax-16}" text-anchor="${x<60?'start':'middle'}" class="vl">Création</text>`}
+  if(f)f.rows.forEach(r=>{const x=X(new Date(+r.y,11,31));g+=`<rect x="${x-5}" y="${ax-32}" width="10" height="10" rx="2" fill="#7f97c2" stroke="#fff" stroke-width="2" data-tip="${tipA(`<b>Comptes ${r.y}</b><br>CA ${money(r.ca)} · résultat ${smoney(r.rn??NaN)}`)}"/>`});
+  b.forEach(x=>{const dt=new Date(x.dateparution);if(isNaN(dt))return;const coll=x.familleavis==='collective';
+    g+=`<circle cx="${X(dt)}" cy="${ax}" r="${coll?7:5.5}" fill="${coll?BAD:'#e8a33a'}" stroke="#fff" stroke-width="2" data-tip="${tipA(`<b>${esc(x.familleavis_lib||'Annonce Bodacc')}</b><br>${fdate(x.dateparution)}${coll?'<br>Procédure collective':''}`)}"/>`});
+  const xn=X(now);g+=`<line x1="${xn}" x2="${xn}" y1="${ax-40}" y2="${ax+6}" stroke="${NAVY}" stroke-dasharray="3 3"/><text x="${xn}" y="${ax-44}" text-anchor="end" class="ax">Aujourd’hui</text>`;
+  return `<div class="tl"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Chronologie">${g}</svg></div>
+   <div class="leg"><span><i style="background:${NAVY};border-radius:2px;transform:rotate(45deg)"></i>Création</span><span><i style="background:#7f97c2;border-radius:2px"></i>Comptes publiés</span><span><i style="background:#e8a33a"></i>Annonce Bodacc</span><span><i style="background:${BAD}"></i>Procédure collective</span></div>`;
+}
+
+function etabHTML(e,near){
+  const ms=(e.matching_etablissements||[]).slice(0,8);
+  let h='<div class="grid2" style="gap:14px"><div><h3 style="font-size:13px;margin:0 0 4px">Établissements connus</h3><div class="etl">'+
+    (ms.length?ms.map(x=>`<div><span><b>${esc(x.libelle_commune||'')}${x.est_siege?' · siège':''}</b><small>${esc(x.adresse||'')}</small></span><span class="tag ${x.etat_administratif==='F'?'t-ko':'t-ok'}">${x.etat_administratif==='F'?'Fermé':'Ouvert'}</span></div>`).join(''):'<div class="load">Seul le siège est connu.</div>')+
+    `</div><div class="note">L’annuaire ne renvoie ici que les établissements trouvés par la recherche. <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/${e.siren}#etablissements" target="_blank" rel="noopener">Voir les ${NF(e.nombre_etablissements||0)} établissements</a>.</div></div>`;
+  h+='<div><h3 style="font-size:13px;margin:0 0 4px">Nos sociétés à moins de 25 km</h3><div class="etl">'+
+    (near.length?near.slice(0,7).map(x=>`<div><span><b>${esc(x.p.n)}</b><small>${esc(x.p.v||'')} · ${SL[x.p.s][0]}${x.p.co?' · '+esc(x.p.co):''}</small></span><span class="km">${x.d<1?'< 1':NF(x.d,0)} km</span></div>`).join(''):'<div class="load">Aucune société de nos fichiers dans ce rayon.</div>')+
+    `</div>${near.length?`<div class="note">${near.filter(x=>x.p.s==='cl').length} client(s), ${near.filter(x=>x.p.s==='pr').length} prospect(s) et ${near.filter(x=>x.p.s==='ac').length} ancien(s) client(s) autour : de quoi remplir une tournée.</div>`:''}</div></div>`;
+  return h;
+}
+
+let LMAP=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(loadLeaflet.p)return loadLeaflet.p;
+  loadLeaflet.p=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});return loadLeaflet.p}
+async function drawMap(e,near){
+  const el=$('fmap');if(!el)return;const c=coords(e);if(!c){el.outerHTML='<div class="load">Position du siège inconnue.</div>';return}
+  try{await loadLeaflet()}catch(_){el.outerHTML='<div class="load">Carte indisponible pour le moment.</div>';return}
+  if(!$('fmap'))return;if(LMAP){LMAP.remove();LMAP=null}
+  LMAP=L.map('fmap',{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LMAP);
+  const B=[c];
+  near.slice(0,60).forEach(x=>{B.push([x.p.la,x.p.lo]);L.circleMarker([x.p.la,x.p.lo],{radius:6,color:'#fff',weight:2,fillColor:DOT[x.p.s],fillOpacity:1}).addTo(LMAP).bindPopup(`<b>${esc(x.p.n)}</b><br>${esc(x.p.v||'')} · ${SL[x.p.s][0]}<br>${NF(x.d,0)} km`)});
+  (e.matching_etablissements||[]).forEach(x=>{const la=parseFloat(x.latitude),lo=parseFloat(x.longitude);if(!isFinite(la)||!isFinite(lo)||x.est_siege)return;B.push([la,lo]);
+    L.circleMarker([la,lo],{radius:7,color:'#fff',weight:2,fillColor:NAVY,fillOpacity:1}).addTo(LMAP).bindPopup(`<b>Établissement</b><br>${esc(x.adresse||'')}`)});
+  L.circleMarker(c,{radius:10,color:'#fff',weight:3,fillColor:'#e8332a',fillOpacity:1}).addTo(LMAP).bindPopup(`<b>${esc(e.nom_complet)}</b><br>Siège`).openPopup();
+  if(B.length>1)LMAP.fitBounds(B,{padding:[30,30],maxZoom:12});else LMAP.setView(c,11);
+}
+
+async function loadNear(e){
+  const c=coords(e),act=e.activite_principale;if(!c||!act){CUR.near=[];return}
+  CUR.near=null;
+  try{const j=await getJSON(`${API}/near_point?lat=${c[0]}&long=${c[1]}&radius=30&activite_principale=${encodeURIComponent(act)}&per_page=15&page=1`);
+    if(CUR.e!==e)return;
+    CUR.near=(j.results||[]).filter(x=>x.siren!==e.siren&&x.etat_administratif!=='C').map(x=>{const m=(x.matching_etablissements||[])[0]||x.siege||{};const la=parseFloat(m.latitude),lo=parseFloat(m.longitude);return {x,d:isFinite(la)?km(c[0],c[1],la,lo):null,city:m.libelle_commune||'',o:matchOurs(x)[0]}}).sort((a,b)=>(a.d??99)-(b.d??99));
+  }catch(err){if(CUR.e!==e)return;CUR.near={error:err.message}}
+  const el=$('nearBox');if(el){el.innerHTML=nearHTML();bindNear()}
+}
+function nearHTML(){const N=CUR.near;
+  if(N==null)return '<div class="load">Recherche des entreprises du même secteur autour…</div>';
+  if(N.error)return '<div class="load">Annuaire injoignable pour le moment.</div>';
+  if(!N.length)return '<div class="load">Aucune autre entreprise du même code d’activité à moins de 30 km.</div>';
+  const nb=N.filter(n=>!n.o).length;
+  return `<div class="etl">${N.slice(0,10).map((n,i)=>`<div><button data-n="${i}"><b>${esc(n.x.nom_complet)}</b><small>${esc(n.city)} · ${esc(TR[n.x.tranche_effectif_salarie]||'effectif non renseigné')}${n.o?` · <span class="tag ${SL[n.o.s][1]}" style="padding:1px 8px"><i></i>${SL[n.o.s][0]}</span>`:' · <b style="color:var(--red)">pas dans nos fichiers</b>'}</small></button><span class="km">${n.d!=null?NF(n.d,0)+' km':''}</span></div>`).join('')}</div>
+  <div class="note">${nb} entreprise(s) de la même activité (${esc(e_act())}) ne sont pas encore dans nos fichiers : ce sont des pistes de prospection. Clique sur un nom pour ouvrir sa fiche.</div>`}
+function e_act(){const a=CUR.e.activite_principale||'';return (DIV[a.slice(0,2)]||'')+' '+a}
+function bindNear(){document.querySelectorAll('#nearBox [data-n]').forEach(b=>b.onclick=()=>{const n=CUR.near[+b.dataset.n];if(n){$('sq').value=n.x.nom_complet;showFiche(n.x)}})}
+
 let CUR=null;
 function showFiche(e){
-  CUR={e,fin:analyseFinances(e.finances),ours:matchOurs(e),bod:null};
+  CUR={e,fin:analyseFinances(e.finances),ours:matchOurs(e),bod:null,near:null};
   $('res').innerHTML=`<button class="link backl" id="toList">← Revenir aux résultats</button>`;
   if(window._R)$('toList').onclick=()=>search($('sq').value);else $('res').innerHTML='';
-  renderFiche();loadBodacc(e.siren);
+  renderFiche();loadBodacc(e.siren);loadNear(e);
   $('fiche').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -406,7 +627,7 @@ async function loadBodacc(siren){
   try{
     const sp=siren.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3');
     const w=`registre like "${siren}" or registre like "${sp}"`;
-    const j=await getJSON(BODACC+'?where='+encodeURIComponent(w)+'&order_by=dateparution%20desc&limit=8&select=dateparution,familleavis,familleavis_lib,typeavis_lib,jugement,tribunal');
+    const j=await getJSON(BODACC+'?where='+encodeURIComponent(w)+'&order_by=dateparution%20desc&limit=20&select=dateparution,familleavis,familleavis_lib,typeavis_lib,jugement,tribunal');
     CUR.bod=(j.results||[]);
   }catch(err){CUR.bod={error:err.message}}
   renderFiche();
@@ -434,24 +655,25 @@ function renderFiche(){
   let fin='<div class="verdict v-na">Aucun compte annuel publié dans l’annuaire.</div>';
   if(f){
     const mx=Math.max(1,...f.rows.map(r=>Math.abs(r.ca||0)));
-    fin=`<div class="chart">${f.rows.map(r=>`<div><b>${money(r.ca)}</b><i style="height:${Math.max(3,(r.ca||0)/mx*78)}%" title="${money(r.ca)}"></i><span>${r.y}</span></div>`).join('')}</div>
-    <div style="overflow-x:auto"><table class="fin"><thead><tr><th>Exercice</th><th>Chiffre d’affaires</th><th>Évolution</th><th>Résultat net</th><th>Marge nette</th></tr></thead><tbody>${f.rows.slice().reverse().map((r,i,a)=>{const p=a[i+1];const g=p&&p.ca&&r.ca!=null?(r.ca-p.ca)/p.ca*100:null;const m=r.ca&&r.rn!=null?r.rn/r.ca*100:null;
-      return `<tr><td>${r.y}</td><td>${money(r.ca)}</td><td class="${g==null?'':g>=0?'pos':'neg'}">${g==null?'—':(g>=0?'+':'')+NF(g,1)+' %'}</td><td class="${r.rn==null?'':r.rn>=0?'pos':'neg'}">${money(r.rn)}</td><td>${m==null?'—':NF(m,1)+' %'}</td></tr>`}).join('')}</tbody></table></div>`;
+    fin=finCharts(f)+`<details class="tview" open><summary>Tableau des comptes</summary><div style="overflow-x:auto"><table class="fin"><thead><tr><th>Exercice</th><th>Chiffre d’affaires</th><th>Évolution</th><th>Résultat net</th><th>Marge nette</th></tr></thead><tbody>${f.rows.slice().reverse().map((r,i,a)=>{const p=a[i+1];const g=p&&p.ca&&r.ca!=null?(r.ca-p.ca)/p.ca*100:null;const m=r.ca&&r.rn!=null?r.rn/r.ca*100:null;
+      return `<tr><td>${r.y}</td><td>${money(r.ca)}</td><td class="${g==null?'':g>=0?'pos':'neg'}">${g==null?'—':(g>=0?'+':'')+NF(g,1)+' %'}</td><td class="${r.rn==null?'':r.rn>=0?'pos':'neg'}">${money(r.rn)}</td><td>${m==null?'—':NF(m,1)+' %'}</td></tr>`}).join('')}</tbody></table></div></details>`;
   }
   const pts=f?[...f.neg.map(x=>'⚠ '+x),...f.pts.map(x=>'✓ '+x)]:[];
   let bod='<div class="load">Recherche des annonces au Bodacc…</div>';
-  if(Array.isArray(CUR.bod))bod=CUR.bod.length?CUR.bod.map(x=>{let nat='';try{const j=typeof x.jugement==='string'?JSON.parse(x.jugement):x.jugement;nat=j&&(j.nature||j.famille)||''}catch(_){}
+  if(Array.isArray(CUR.bod))bod=CUR.bod.length?CUR.bod.slice(0,8).map(x=>{let nat='';try{const j=typeof x.jugement==='string'?JSON.parse(x.jugement):x.jugement;nat=j&&(j.nature||j.famille)||''}catch(_){}
       const coll=x.familleavis==='collective';return `<div class="ev"><span class="d">${fdate(x.dateparution)}</span><span>${coll?'<span class="tag t-ko">Procédure collective</span> ':''}<b>${esc(x.familleavis_lib||x.typeavis_lib||'Annonce')}</b>${nat?' · '+esc(nat):''}</span></div>`}).join(''):'<div class="load">Aucune annonce trouvée au Bodacc.</div>';
   else if(CUR.bod&&CUR.bod.error)bod=`<div class="err">Bodacc indisponible pour le moment. <a href="https://www.bodacc.fr/pages/annonces-commerciales/?q.registre=${e.siren}" target="_blank" rel="noopener">Voir sur bodacc.fr</a></div>`;
+  const near=nearOurs(e),pr=priority(e,vc,near);CUR.pr=pr;
   const gc=['#cfd6e2','#f4b4a6','#f2c46b','#9bd1b3','#34b36b'][pot.p];
   $('fiche').innerHTML=`
   <div class="card" style="margin-top:18px">
     <div class="fh"><div><h2 class="nm">${esc(e.nom_complet)}</h2><div class="sb">SIREN ${esc(e.siren)} · ${esc(s.adresse||[s.code_postal,s.libelle_commune].filter(Boolean).join(' '))}</div>
       <div class="tags">${e.etat_administratif==='C'?'<span class="tag t-ko">Cessée</span>':'<span class="tag t-ok">En activité</span>'}${e.categorie_entreprise?`<span class="tag t-wa" style="background:var(--soft);color:var(--navy)">${esc(CAT[e.categorie_entreprise]||e.categorie_entreprise)}</span>`:''}${CUR.ours.length?CUR.ours.slice(0,1).map(p=>`<span class="tag ${SL[p.s][1]}"><i></i>Dans nos fichiers : ${SL[p.s][0]}</span>`).join(''):'<span class="tag" style="background:var(--soft);color:var(--muted)">Pas dans nos fichiers</span>'}</div></div>
-      <div class="act" style="margin:0;grid-template-columns:auto auto"><button class="btn s" id="cpF">Copier la fiche</button></div>
+      <div class="act noprint" style="margin:0;grid-template-columns:auto auto"><button class="btn s" id="cpF">Copier la fiche</button><button class="btn s" id="prF">Imprimer / PDF</button></div>
     </div>
     <div class="verdict ${vc}">${vi}<div><b>${esc(vt)}</b><br>${esc(vs)}${pts.length?'<ul>'+pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</div></div>
   </div>
+  ${kpis(e,f)}
   <div class="grid2" style="margin-top:18px">
     <div class="card"><h2>Identité</h2><dl class="dl">
       <dt>Activité</dt><dd>${esc(DIV[div]||'')} ${e.activite_principale?'<span style="color:var(--muted);font-weight:600">('+esc(e.activite_principale)+')</span>':''}</dd>
@@ -463,15 +685,21 @@ function renderFiche(){
     </dl></div>
     <div class="card"><h2>Potentiel air comprimé</h2>
       <div class="pot"><div class="gauge" style="background:conic-gradient(${gc} ${pot.p*25}%,var(--soft) 0)"><div style="width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center">${pot.p}/4</div></div><div><b style="font-size:17px">${pot.label}</b><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(pot.why)}</div></div></div>
+      <h2 style="margin-top:20px">Score de priorité commerciale</h2>${priorityHTML(pr)}
       ${ours?'<h2 style="margin-top:18px">Dans nos fichiers</h2>'+ours:''}
     </div>
   </div>
   <div class="card" style="margin-top:18px"><h2>Comptes publiés</h2>${fin}<div class="note">Source : comptes déposés au greffe, via l’annuaire des entreprises de l’État. Certaines sociétés demandent la confidentialité de leurs comptes.</div></div>
+  <div class="card" style="margin-top:18px"><h2>Implantation et voisinage</h2><div id="fmap"></div>
+    <div class="leg"><span><i style="background:#e8332a"></i>Siège</span><span><i style="background:${NAVY}"></i>Autre établissement</span><span><i style="background:${DOT.cl}"></i>Nos clients</span><span><i style="background:${DOT.pr}"></i>Nos prospects</span><span><i style="background:${DOT.ac}"></i>Anciens clients</span></div>
+    <div style="margin-top:16px">${etabHTML(e,near)}</div></div>
   <div class="grid2" style="margin-top:18px">
     <div class="card"><h2>Dirigeants</h2>${dirs?'<div class="dir">'+dirs+'</div>':'<div class="load">Non renseigné.</div>'}</div>
-    <div class="card"><h2>Annonces légales (Bodacc)</h2>${bod}</div>
+    <div class="card"><h2>Labels et engagements</h2>${labelsHTML(e)}</div>
   </div>
-  <div class="card" style="margin-top:18px"><h2>Liens utiles</h2><div class="links">
+  <div class="card" style="margin-top:18px"><h2>Chronologie</h2>${timelineHTML(e,f)}<h2 style="margin-top:20px">Annonces légales (Bodacc)</h2>${bod}</div>
+  <div class="card" style="margin-top:18px"><h2>Même activité dans un rayon de 30 km</h2><div id="nearBox">${nearHTML()}</div></div>
+  <div class="card noprint" style="margin-top:18px"><h2>Liens utiles</h2><div class="links">
     <a class="lk" href="https://annuaire-entreprises.data.gouv.fr/entreprise/${e.siren}" target="_blank" rel="noopener">Annuaire des entreprises</a>
     <a class="lk" href="https://www.pappers.fr/entreprise/${e.siren}" target="_blank" rel="noopener">Pappers</a>
     <a class="lk" href="https://www.societe.com/cgi-bin/search?champs=${e.siren}" target="_blank" rel="noopener">Societe.com</a>
@@ -481,16 +709,20 @@ function renderFiche(){
     <a class="lk" href="../tournee/?rdv=${encodeURIComponent(e.nom_complet)}&lat=${s.latitude||''}&lon=${s.longitude||''}">Préparer une tournée autour</a>
   </div></div>`;
   $('cpF').onclick=()=>copyText(ficheText(),'Fiche copiée');
+  $('prF').onclick=()=>{document.body.classList.add('pf');setTimeout(()=>{print();document.body.classList.remove('pf')},350)};
+  bindNear();drawMap(e,near);
 }
 
 function ficheText(){
   const e=CUR.e,s=e.siege||{},f=CUR.fin,[,,vt,vs]=verdict(),pot=potential(e);
-  const L=[e.nom_complet,'SIREN '+e.siren+' · '+(s.adresse||''),'Activité : '+(DIV[(e.activite_principale||'').slice(0,2)]||'')+' ('+(e.activite_principale||'')+')','Effectif : '+(TR[e.tranche_effectif_salarie]||'non renseigné'),'Création : '+fdate(e.date_creation),'Potentiel air comprimé : '+pot.label,''];
+  const L=[e.nom_complet,'SIREN '+e.siren+' · '+(s.adresse||''),'Activité : '+(DIV[(e.activite_principale||'').slice(0,2)]||'')+' ('+(e.activite_principale||'')+')','Effectif : '+(TR[e.tranche_effectif_salarie]||'non renseigné'),'Création : '+fdate(e.date_creation),'Potentiel air comprimé : '+pot.label,'Score de priorité : '+(CUR.pr?CUR.pr.grade+' ('+CUR.pr.tot+'/100)':'—'),''];
   if(CUR.ours.length)L.push('Dans nos fichiers : '+CUR.ours.map(p=>SL[p.s][0]+(p.ref?' ('+p.ref+')':'')+(p.co?', suivi par '+p.co:'')).join(' ; '),'');
   L.push('Santé financière : '+vt+'. '+vs);
   if(f){f.rows.slice().reverse().forEach(r=>L.push('- '+r.y+' : CA '+money(r.ca)+', résultat '+money(r.rn)));[...f.neg,...f.pts].forEach(x=>L.push('• '+x))}
   const d=(e.dirigeants||[]).slice(0,4).map(d=>d.type_dirigeant==='personne morale'?d.denomination:[d.prenoms,d.nom].filter(Boolean).join(' ')+(d.qualite?' ('+d.qualite+')':''));
   if(d.length)L.push('','Dirigeants : '+d.join(', '));
+  const nO=nearOurs(e);if(nO.length)L.push('Autour (25 km) : '+nO.filter(x=>x.p.s==='cl').length+' client(s), '+nO.filter(x=>x.p.s==='pr').length+' prospect(s) Airflux');
+  if(Array.isArray(CUR.near)&&CUR.near.length)L.push('Même activité à moins de 30 km : '+CUR.near.slice(0,5).map(n=>n.x.nom_complet+(n.d!=null?' ('+NF(n.d,0)+' km)':'')).join(', '));
   L.push('','Source : annuaire-entreprises.data.gouv.fr/entreprise/'+e.siren);
   return L.join('\n');
 }
