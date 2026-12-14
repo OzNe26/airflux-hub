@@ -61,9 +61,73 @@
     return done === T.length;
   }
 
+  /* Section « Finance & économie » : créée sur le modèle d'une section existante,
+     elle regroupe Location Leasecom et le Simulateur d'économies d'énergie. */
+  var FIN = {
+    id: 'sec-finance',
+    titre: 'Finance & économie',
+    desc: 'Location, financement et économies d’énergie à chiffrer pour le client.',
+    cartes: [BASE + 'leasecom/', '/economies/'],
+    ico: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 10.8h6M7 13.4h6"/></svg>'
+  };
+  function carte(h) { return document.querySelector(h.indexOf('http') === 0 ? 'a.card[href="' + h + '"]' : 'a.card[href$="' + h + '"]'); }
+  function feuilles(root, grid) {
+    var out = [];
+    root.querySelectorAll('*').forEach(function (e) {
+      if (grid.contains(e) || e === grid || e.closest('svg') || e.tagName === 'svg' || e.tagName === 'BUTTON' || e.closest('button')) return;
+      if (e.children.length && !Array.prototype.every.call(e.children, function (c) { return c.tagName === 'svg' || c.tagName === 'SVG' || c.tagName === 'BR'; })) return;
+      if ((e.textContent || '').trim()) out.push(e);
+    });
+    return out;
+  }
+  function texte(e, t) {
+    var n = Array.prototype.find.call(e.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); });
+    if (n) n.nodeValue = t; else e.appendChild(document.createTextNode(t));
+  }
+  function section() {
+    if (document.getElementById(FIN.id)) return true;
+    var leas = carte(FIN.cartes[0]), eco = carte(FIN.cartes[1]);
+    if (!leas || !eco) return false;
+    var modele = leas.closest('section'), apres = eco.closest('section');
+    if (!modele || !apres) return false;
+    var s = modele.cloneNode(true);
+    s.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
+    s.id = FIN.id;
+    var grid = s.querySelector('.grid');
+    if (!grid) return false;
+    grid.innerHTML = '';
+    grid.removeAttribute('style');
+    // flèches de carrousel éventuelles : inutiles avec 2 outils
+    s.querySelectorAll('button').forEach(function (b) { if (!grid.contains(b)) b.style.display = 'none'; });
+    // titre, description et icône de la section
+    var f = feuilles(s, grid).filter(function (e) { return !e.classList.contains('cnt'); });
+    var h = s.querySelector('h1,h2,h3,h4');
+    if (h && grid.contains(h)) h = null;
+    var tit = h || f[0];
+    if (tit) texte(tit, FIN.titre);
+    var d = f.filter(function (e) { return e !== tit && !tit.contains(e) && !e.contains(tit); })[0];
+    if (d) texte(d, FIN.desc);
+    var svg = Array.prototype.find.call(s.querySelectorAll('svg'), function (x) { return !grid.contains(x) && !x.closest('button'); });
+    if (svg) svg.outerHTML = FIN.ico;
+    grid.appendChild(leas);
+    grid.appendChild(eco);
+    apres.parentNode.insertBefore(s, apres.nextSibling);
+    return true;
+  }
+  function compteurs() {
+    document.querySelectorAll('section').forEach(function (s) {
+      var cnt = s.querySelector('.cnt'), grid = s.querySelector('.grid');
+      if (cnt && grid) { var n = grid.querySelectorAll('.card').length; cnt.textContent = n + ' outil' + (n > 1 ? 's' : ''); }
+    });
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
+
   var tries = 0;
   (function run() {
-    if (add() || ++tries > 40) return;
+    var ok = add();
+    var sec = section();
+    if (sec) compteurs();
+    if ((ok && sec) || ++tries > 40) return;
     setTimeout(run, 150);
   })();
 })();
