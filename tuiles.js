@@ -6,6 +6,14 @@
   var BASE = 'https://ozne26.github.io/airflux-hub/';
   var T = [
     {
+      href: BASE + 'argumentaire/', after: '/economies/',
+      k: 'argumentaire location commercial objection achat crédit bancaire renouvellement il fonctionne pourquoi remplacer financement taux 0 paiement différé leaseback cee af connect discours promesse',
+      ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gar1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f06a5f"/><stop offset="1" stop-color="#b8231c"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gar1)"/><path d="M12 17a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H24l-8 7v-7h1a5 5 0 0 1-5-5z" fill="#fff"/><path d="M19 20h18M19 27h12" stroke="#e8332a" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="44" r="11" fill="#1e3560"/><path d="M40.5 44.5l3 3 6-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      h3: 'Argumentaire location', tag: 'Discours · Objections',
+      p: 'Le réflexe location, le bon discours, les offres de financement et les réponses aux objections (« il fonctionne », « je préfère acheter »).',
+      chips: ['Objections', 'Location vs achat', 'Taux 0 %']
+    },
+    {
       href: BASE + 'leasecom/', after: '/economies/',
       k: 'location leasecom loyer financement leasing crédit-bail barème coefficient mensuel trimestriel prélèvement maintenance proposition commerciale devis historique pdf',
       ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gls1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3f7e"/><stop offset="1" stop-color="#121b38"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gls1)"/><rect x="13" y="11" width="28" height="38" rx="5" fill="#fff"/><path d="M19 21h16M19 28h16M19 35h9" stroke="#b7c0e8" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="43" r="11" fill="#f5c400"/><path d="M48 38.5a6 6 0 1 0 0 9M38.5 41.5h7M38.5 44.5h7" stroke="#1e2d5a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
@@ -67,7 +75,7 @@
     id: 'sec-finance',
     titre: 'Finance & économie',
     desc: 'Location, financement, économies d’énergie et coût des fuites à chiffrer pour le client.',
-    cartes: [BASE + 'leasecom/', '/economies/', '/calculateur-fuites'],
+    cartes: [BASE + 'leasecom/', '/economies/', '/calculateur-fuites', BASE + 'argumentaire/'],
     ico: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 10.8h6M7 13.4h6"/></svg>'
   };
   function carte(h) { return document.querySelector(h.indexOf('http') === 0 ? 'a.card[href="' + h + '"]' : 'a.card[href*="' + h + '"]'); }
@@ -87,7 +95,7 @@
   function section() {
     if (document.getElementById(FIN.id)) return true;
     var leas = carte(FIN.cartes[0]), eco = carte(FIN.cartes[1]);
-    if (!leas || !eco) return false;
+    if (!leas || !eco || !carte(FIN.cartes[3])) return false;
     var modele = leas.closest('section'), apres = eco.closest('section');
     if (!modele || !apres) return false;
     var s = modele.cloneNode(true);
@@ -112,6 +120,7 @@
     if (svg) svg.outerHTML = FIN.ico;
     grid.appendChild(leas);
     grid.appendChild(eco);
+    var arg = carte(FIN.cartes[3]); if (arg) grid.insertBefore(arg, eco);
     var fui = carte(FIN.cartes[2]); if (fui) grid.appendChild(fui);
     apres.parentNode.insertBefore(s, apres); // juste au-dessus de Technique
     return true;
