@@ -6,7 +6,7 @@
   var BASE = 'https://ozne26.github.io/airflux-hub/';
   var T = [
     {
-      href: BASE + 'leasecom/', after: '/tournee/',
+      href: BASE + 'leasecom/', after: '/economies/',
       k: 'location leasecom loyer financement leasing crédit-bail barème coefficient mensuel trimestriel prélèvement maintenance proposition commerciale devis historique pdf',
       ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gls1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3f7e"/><stop offset="1" stop-color="#121b38"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gls1)"/><rect x="13" y="11" width="28" height="38" rx="5" fill="#fff"/><path d="M19 21h16M19 28h16M19 35h9" stroke="#b7c0e8" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="43" r="11" fill="#f5c400"/><path d="M48 38.5a6 6 0 1 0 0 9M38.5 41.5h7M38.5 44.5h7" stroke="#1e2d5a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
       h3: 'Location Leasecom', tag: 'Loyer · Proposition',
