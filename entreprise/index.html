@@ -567,59 +567,13 @@ function timelineHTML(e,f){
    <div class="leg"><span><i style="background:${NAVY};border-radius:2px;transform:rotate(45deg)"></i>Création</span><span><i style="background:#7f97c2;border-radius:2px"></i>Comptes publiés</span><span><i style="background:#e8a33a"></i>Annonce Bodacc</span><span><i style="background:${BAD}"></i>Procédure collective</span></div>`;
 }
 
-function etabHTML(e,near){
-  const ms=(e.matching_etablissements||[]).slice(0,8);
-  let h='<div class="grid2" style="gap:14px"><div><h3 style="font-size:13px;margin:0 0 4px">Établissements connus</h3><div class="etl">'+
-    (ms.length?ms.map(x=>`<div><span><b>${esc(x.libelle_commune||'')}${x.est_siege?' · siège':''}</b><small>${esc(x.adresse||'')}</small></span><span class="tag ${x.etat_administratif==='F'?'t-ko':'t-ok'}">${x.etat_administratif==='F'?'Fermé':'Ouvert'}</span></div>`).join(''):'<div class="load">Seul le siège est connu.</div>')+
-    `</div><div class="note">L’annuaire ne renvoie ici que les établissements trouvés par la recherche. <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/${e.siren}#etablissements" target="_blank" rel="noopener">Voir les ${NF(e.nombre_etablissements||0)} établissements</a>.</div></div>`;
-  h+='<div><h3 style="font-size:13px;margin:0 0 4px">Nos sociétés à moins de 25 km</h3><div class="etl">'+
-    (near.length?near.slice(0,7).map(x=>`<div><span><b>${esc(x.p.n)}</b><small>${esc(x.p.v||'')} · ${SL[x.p.s][0]}${x.p.co?' · '+esc(x.p.co):''}</small></span><span class="km">${x.d<1?'< 1':NF(x.d,0)} km</span></div>`).join(''):'<div class="load">Aucune société de nos fichiers dans ce rayon.</div>')+
-    `</div>${near.length?`<div class="note">${near.filter(x=>x.p.s==='cl').length} client(s), ${near.filter(x=>x.p.s==='pr').length} prospect(s) et ${near.filter(x=>x.p.s==='ac').length} ancien(s) client(s) autour : de quoi remplir une tournée.</div>`:''}</div></div>`;
-  return h;
-}
-
-let LMAP=null;
-function loadLeaflet(){if(window.L)return Promise.resolve();if(loadLeaflet.p)return loadLeaflet.p;
-  loadLeaflet.p=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
-    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});return loadLeaflet.p}
-async function drawMap(e,near){
-  const el=$('fmap');if(!el)return;const c=coords(e);if(!c){el.outerHTML='<div class="load">Position du siège inconnue.</div>';return}
-  try{await loadLeaflet()}catch(_){el.outerHTML='<div class="load">Carte indisponible pour le moment.</div>';return}
-  if(!$('fmap'))return;if(LMAP){LMAP.remove();LMAP=null}
-  LMAP=L.map('fmap',{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LMAP);
-  const B=[c];
-  near.slice(0,60).forEach(x=>{B.push([x.p.la,x.p.lo]);L.circleMarker([x.p.la,x.p.lo],{radius:6,color:'#fff',weight:2,fillColor:DOT[x.p.s],fillOpacity:1}).addTo(LMAP).bindPopup(`<b>${esc(x.p.n)}</b><br>${esc(x.p.v||'')} · ${SL[x.p.s][0]}<br>${NF(x.d,0)} km`)});
-  (e.matching_etablissements||[]).forEach(x=>{const la=parseFloat(x.latitude),lo=parseFloat(x.longitude);if(!isFinite(la)||!isFinite(lo)||x.est_siege)return;B.push([la,lo]);
-    L.circleMarker([la,lo],{radius:7,color:'#fff',weight:2,fillColor:NAVY,fillOpacity:1}).addTo(LMAP).bindPopup(`<b>Établissement</b><br>${esc(x.adresse||'')}`)});
-  L.circleMarker(c,{radius:10,color:'#fff',weight:3,fillColor:'#e8332a',fillOpacity:1}).addTo(LMAP).bindPopup(`<b>${esc(e.nom_complet)}</b><br>Siège`).openPopup();
-  if(B.length>1)LMAP.fitBounds(B,{padding:[30,30],maxZoom:12});else LMAP.setView(c,11);
-}
-
-async function loadNear(e){
-  const c=coords(e),act=e.activite_principale;if(!c||!act){CUR.near=[];return}
-  CUR.near=null;
-  try{const j=await getJSON(`${API}/near_point?lat=${c[0]}&long=${c[1]}&radius=30&activite_principale=${encodeURIComponent(act)}&per_page=15&page=1`);
-    if(CUR.e!==e)return;
-    CUR.near=(j.results||[]).filter(x=>x.siren!==e.siren&&x.etat_administratif!=='C').map(x=>{const m=(x.matching_etablissements||[])[0]||x.siege||{};const la=parseFloat(m.latitude),lo=parseFloat(m.longitude);return {x,d:isFinite(la)?km(c[0],c[1],la,lo):null,city:m.libelle_commune||'',o:matchOurs(x)[0]}}).sort((a,b)=>(a.d??99)-(b.d??99));
-  }catch(err){if(CUR.e!==e)return;CUR.near={error:err.message}}
-  const el=$('nearBox');if(el){el.innerHTML=nearHTML();bindNear()}
-}
-function nearHTML(){const N=CUR.near;
-  if(N==null)return '<div class="load">Recherche des entreprises du même secteur autour…</div>';
-  if(N.error)return '<div class="load">Annuaire injoignable pour le moment.</div>';
-  if(!N.length)return '<div class="load">Aucune autre entreprise du même code d’activité à moins de 30 km.</div>';
-  const nb=N.filter(n=>!n.o).length;
-  return `<div class="etl">${N.slice(0,10).map((n,i)=>`<div><button data-n="${i}"><b>${esc(n.x.nom_complet)}</b><small>${esc(n.city)} · ${esc(TR[n.x.tranche_effectif_salarie]||'effectif non renseigné')}${n.o?` · <span class="tag ${SL[n.o.s][1]}" style="padding:1px 8px"><i></i>${SL[n.o.s][0]}</span>`:' · <b style="color:var(--red)">pas dans nos fichiers</b>'}</small></button><span class="km">${n.d!=null?NF(n.d,0)+' km':''}</span></div>`).join('')}</div>
-  <div class="note">${nb} entreprise(s) de la même activité (${esc(e_act())}) ne sont pas encore dans nos fichiers : ce sont des pistes de prospection. Clique sur un nom pour ouvrir sa fiche.</div>`}
-function e_act(){const a=CUR.e.activite_principale||'';return (DIV[a.slice(0,2)]||'')+' '+a}
-function bindNear(){document.querySelectorAll('#nearBox [data-n]').forEach(b=>b.onclick=()=>{const n=CUR.near[+b.dataset.n];if(n){$('sq').value=n.x.nom_complet;showFiche(n.x)}})}
 
 let CUR=null;
 function showFiche(e){
   CUR={e,fin:analyseFinances(e.finances),ours:matchOurs(e),bod:null,near:null};
   $('res').innerHTML=`<button class="link backl" id="toList">← Revenir aux résultats</button>`;
   if(window._R)$('toList').onclick=()=>search($('sq').value);else $('res').innerHTML='';
-  renderFiche();loadBodacc(e.siren);loadNear(e);
+  renderFiche();loadBodacc(e.siren);
   $('fiche').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -690,15 +644,11 @@ function renderFiche(){
     </div>
   </div>
   <div class="card" style="margin-top:18px"><h2>Comptes publiés</h2>${fin}<div class="note">Source : comptes déposés au greffe, via l’annuaire des entreprises de l’État. Certaines sociétés demandent la confidentialité de leurs comptes.</div></div>
-  <div class="card" style="margin-top:18px"><h2>Implantation et voisinage</h2><div id="fmap"></div>
-    <div class="leg"><span><i style="background:#e8332a"></i>Siège</span><span><i style="background:${NAVY}"></i>Autre établissement</span><span><i style="background:${DOT.cl}"></i>Nos clients</span><span><i style="background:${DOT.pr}"></i>Nos prospects</span><span><i style="background:${DOT.ac}"></i>Anciens clients</span></div>
-    <div style="margin-top:16px">${etabHTML(e,near)}</div></div>
   <div class="grid2" style="margin-top:18px">
     <div class="card"><h2>Dirigeants</h2>${dirs?'<div class="dir">'+dirs+'</div>':'<div class="load">Non renseigné.</div>'}</div>
     <div class="card"><h2>Labels et engagements</h2>${labelsHTML(e)}</div>
   </div>
   <div class="card" style="margin-top:18px"><h2>Chronologie</h2>${timelineHTML(e,f)}<h2 style="margin-top:20px">Annonces légales (Bodacc)</h2>${bod}</div>
-  <div class="card" style="margin-top:18px"><h2>Même activité dans un rayon de 30 km</h2><div id="nearBox">${nearHTML()}</div></div>
   <div class="card noprint" style="margin-top:18px"><h2>Liens utiles</h2><div class="links">
     <a class="lk" href="https://annuaire-entreprises.data.gouv.fr/entreprise/${e.siren}" target="_blank" rel="noopener">Annuaire des entreprises</a>
     <a class="lk" href="https://www.pappers.fr/entreprise/${e.siren}" target="_blank" rel="noopener">Pappers</a>
@@ -710,7 +660,6 @@ function renderFiche(){
   </div></div>`;
   $('cpF').onclick=()=>copyText(ficheText(),'Fiche copiée');
   $('prF').onclick=()=>{document.body.classList.add('pf');setTimeout(()=>{print();document.body.classList.remove('pf')},350)};
-  bindNear();drawMap(e,near);
 }
 
 function ficheText(){
@@ -722,7 +671,6 @@ function ficheText(){
   const d=(e.dirigeants||[]).slice(0,4).map(d=>d.type_dirigeant==='personne morale'?d.denomination:[d.prenoms,d.nom].filter(Boolean).join(' ')+(d.qualite?' ('+d.qualite+')':''));
   if(d.length)L.push('','Dirigeants : '+d.join(', '));
   const nO=nearOurs(e);if(nO.length)L.push('Autour (25 km) : '+nO.filter(x=>x.p.s==='cl').length+' client(s), '+nO.filter(x=>x.p.s==='pr').length+' prospect(s) Airflux');
-  if(Array.isArray(CUR.near)&&CUR.near.length)L.push('Même activité à moins de 30 km : '+CUR.near.slice(0,5).map(n=>n.x.nom_complet+(n.d!=null?' ('+NF(n.d,0)+' km)':'')).join(', '));
   L.push('','Source : annuaire-entreprises.data.gouv.fr/entreprise/'+e.siren);
   return L.join('\n');
 }
