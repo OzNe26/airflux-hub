@@ -568,12 +568,68 @@ function timelineHTML(e,f){
 }
 
 
+/* ===== Comptes détaillés sur plusieurs années (open data INPI / Bercy « Ratios financiers ») ===== */
+const RAT='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/ratios_inpi_bce/records';
+const RF=[ // [clé, libellés possibles dans le jeu de données]
+ ['ca',['chiffre_d_affaires','chiffre_affaires','ca']],['mb',['marge_brute']],['ebe',['ebe','excedent_brut_d_exploitation']],['ebit',['ebit','resultat_d_exploitation']],
+ ['rn',['resultat_net']],['mebe',['marge_ebe','taux_marge_ebe']],['auto',['autonomie_financiere']],['endet',['taux_d_endettement','taux_endettement']],
+ ['liq',['ratio_de_liquidite','ratio_liquidite']],['cafca',['caf_sur_ca']],['remb',['capacite_de_remboursement']],['vet',['ratio_de_vetuste']],
+ ['cli',['credit_clients_jours']],['four',['credit_fournisseurs_jours']],['stk',['rotation_des_stocks_jours']],['bfr',['poids_bfr_exploitation_sur_ca_jours']]];
+function ratRow(r){const o={};RF.forEach(([k,ns])=>{for(const n of ns){if(r[n]!=null&&r[n]!==''&&isFinite(+r[n])){o[k]=+r[n];break}}});
+  const d=r.date_cloture_exercice||r.date_cloture||'';o.date=d;o.y=String(d).slice(0,4);o.tb=r.type_bilan||'';return o}
+async function loadRatios(siren){
+  const q=w=>getJSON(RAT+'?where='+encodeURIComponent(w)+'&order_by=date_cloture_exercice%20desc&limit=30');
+  let j;try{j=await q(`siren="${siren}"`)}catch(_){j=await q(`siren=${+siren}`)}
+  const by={};(j.results||[]).map(ratRow).filter(r=>/^\d{4}$/.test(r.y)).forEach(r=>{const o=by[r.y];if(!o||r.date>o.date||(r.date===o.date&&r.tb==='C'))by[r.y]=r});
+  return Object.values(by).sort((a,b)=>a.y-b.y).slice(-10);
+}
+async function loadRat(e){
+  try{const R=await loadRatios(e.siren);if(CUR.e!==e)return;CUR.rat=R;
+    // complète les comptes (CA / résultat) avec les années trouvées à l'INPI
+    const F=Object.assign({},e.finances||{});let add=0;
+    R.forEach(r=>{const f=F[r.y]||{};if(f.ca==null&&r.ca!=null||f.resultat_net==null&&r.rn!=null){F[r.y]={ca:f.ca??r.ca??null,resultat_net:f.resultat_net??r.rn??null};add++}});
+    if(add)CUR.fin=analyseFinances(F);
+  }catch(err){if(CUR.e!==e)return;CUR.rat={error:err.message}}
+  renderFiche();
+}
+const days=v=>NF(v,0)+' j',p1=v=>NF(v,1)+' %';
+function ratHTML(e){const R=CUR.rat;
+  if(R==null)return '<div class="load">Recherche des comptes détaillés à l’INPI…</div>';
+  if(R.error)return `<div class="load">Base des comptes INPI injoignable pour le moment. <a href="https://www.pappers.fr/entreprise/${e.siren}" target="_blank" rel="noopener">Voir les comptes sur Pappers</a></div>`;
+  if(!R.length)return '<div class="load">Aucun compte détaillé publié (comptes confidentiels ou non déposés).</div>';
+  const C=[
+   ['Chiffre d’affaires','ca','bar',money,'ventes de l’exercice'],
+   ['Marge brute','mb','bar',smoney,'CA − achats consommés'],
+   ['EBE','ebe','bar',smoney,'excédent brut d’exploitation'],
+   ['Résultat d’exploitation','ebit','bar',smoney,'avant frais financiers et impôts'],
+   ['Résultat net','rn','bar',smoney,'bénéfice ou perte'],
+   ['Marge d’EBE','mebe','line',p1,'EBE / CA : rentabilité de l’activité'],
+   ['Autonomie financière','auto','line',p1,'fonds propres / total bilan : plus c’est haut, plus c’est solide'],
+   ['Taux d’endettement','endet','line',p1,'dettes financières / fonds propres : plus c’est bas, mieux c’est'],
+   ['Liquidité','liq','line',p1,'actif court terme / dettes court terme : au-dessus de 100 %, elle paie ses factures'],
+   ['Délai de paiement clients','cli','line',days,'en jours de CA'],
+   ['Délai de paiement fournisseurs','four','line',days,'en jours d’achats : indique comment elle paie ses fournisseurs'],
+   ['Capacité de remboursement','remb','line',v=>NF(v,1)+' ans','années de CAF pour rembourser ses dettes']];
+  const shown=C.filter(c=>R.some(r=>r[c[1]]!=null));
+  const signed=new Set(['mb','ebe','ebit','rn']);
+  const charts=shown.filter(c=>c[1]!=='ca'&&c[1]!=='rn').map(([t,k,ty,fmt,sub])=>{const vals=R.map(r=>r[k]??null);
+    return `<div class="chb"><h3>${t}</h3><p>${sub}</p>${ty==='bar'?barSVG(R,vals,{color:signed.has(k)?(v=>v<0?BAD:k==='ca'?NAVY:'#3d5f99'):NAVY,fmt,name:t}):lineSVG(R,vals,{fmt,name:t})}</div>`}).join('');
+  const last=R[R.length-1],alerts=[];
+  if(last.liq!=null&&last.liq<100)alerts.push('Liquidité sous 100 % : trésorerie tendue, prévoir des conditions de paiement prudentes.');
+  if(last.auto!=null&&last.auto<20)alerts.push('Fonds propres faibles (autonomie financière sous 20 %).');
+  if(last.four!=null&&last.four>75)alerts.push(`Paie ses fournisseurs en ${NF(last.four,0)} jours en moyenne (au-delà des 60 jours légaux).`);
+  if(last.ebe!=null&&last.ebe<0)alerts.push('EBE négatif : l’activité elle-même perd de l’argent.');
+  const tbl=`<details class="tview"><summary>Tableau détaillé (${R.length} exercice${R.length>1?'s':''})</summary><div style="overflow-x:auto"><table class="fin"><thead><tr><th>Indicateur</th>${R.slice().reverse().map(r=>`<th>${r.y}</th>`).join('')}</tr></thead><tbody>${shown.map(([t,k,,fmt])=>`<tr><td>${t}</td>${R.slice().reverse().map(r=>`<td class="${signed.has(k)&&r[k]<0?'neg':''}">${r[k]==null?'—':esc(fmt(r[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  return `<div class="ch3">${charts}</div>${alerts.length?`<div class="verdict v-wa" style="margin-top:14px">${ICO_WA}<div><b>Points d’attention</b><ul>${alerts.map(a=>'<li>'+esc(a)+'</li>').join('')}</ul></div></div>`:''}${tbl}
+   <div class="note">Source : comptes annuels déposés à l’INPI, jeu de données ouvert « Ratios financiers (BCE / INPI) » du ministère de l’Économie. Dernier exercice : clôture au ${fdate(last.date)}. Les PME qui déposent des comptes simplifiés ou confidentiels ont moins d’indicateurs.</div>`;
+}
+
 let CUR=null;
 function showFiche(e){
-  CUR={e,fin:analyseFinances(e.finances),ours:matchOurs(e),bod:null,near:null};
+  CUR={e,fin:analyseFinances(e.finances),ours:matchOurs(e),bod:null,near:null,rat:null};
   $('res').innerHTML=`<button class="link backl" id="toList">← Revenir aux résultats</button>`;
   if(window._R)$('toList').onclick=()=>search($('sq').value);else $('res').innerHTML='';
-  renderFiche();loadBodacc(e.siren);
+  renderFiche();loadBodacc(e.siren);loadRat(e);
   $('fiche').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -643,7 +699,8 @@ function renderFiche(){
       ${ours?'<h2 style="margin-top:18px">Dans nos fichiers</h2>'+ours:''}
     </div>
   </div>
-  <div class="card" style="margin-top:18px"><h2>Comptes publiés</h2>${fin}<div class="note">Source : comptes déposés au greffe, via l’annuaire des entreprises de l’État. Certaines sociétés demandent la confidentialité de leurs comptes.</div></div>
+  <div class="card" style="margin-top:18px"><h2>Comptes publiés</h2>${fin}<div class="note">Source : comptes déposés au greffe, via l’annuaire des entreprises de l’État et la base INPI. Certaines sociétés demandent la confidentialité de leurs comptes.</div></div>
+  <div class="card" style="margin-top:18px"><h2>Évolution détaillée sur plusieurs années</h2>${ratHTML(e)}</div>
   <div class="grid2" style="margin-top:18px">
     <div class="card"><h2>Dirigeants</h2>${dirs?'<div class="dir">'+dirs+'</div>':'<div class="load">Non renseigné.</div>'}</div>
     <div class="card"><h2>Labels et engagements</h2>${labelsHTML(e)}</div>
