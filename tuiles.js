@@ -99,6 +99,7 @@
     grid.removeAttribute('style');
     // flèches de carrousel éventuelles : inutiles avec 2 outils
     s.querySelectorAll('button').forEach(function (b) { if (!grid.contains(b)) b.style.display = 'none'; });
+    s.querySelectorAll('.dots').forEach(function (d) { if (!grid.contains(d)) d.style.display = 'none'; });
     // titre, description et icône de la section
     var f = feuilles(s, grid).filter(function (e) { return !e.classList.contains('cnt'); });
     var h = s.querySelector('h1,h2,h3,h4');
