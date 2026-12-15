@@ -2,6 +2,13 @@
  "_aide": "Liste des nouveautés affichée par la cloche de l'accueil du hub. Ajouter les nouvelles entrées EN HAUT, avec un id unique et croissant (date + lettre).",
  "items": [
   {
+   "id": "2026-12-15e",
+   "date": "15/12/2026",
+   "titre": "Studio 3D : visite 3D pour le client",
+   "texte": "Exportez la centrale dans un fichier à envoyer : le client l’ouvre dans son navigateur, tourne autour et s’y promène.",
+   "lien": "studio/"
+  },
+  {
    "id": "2026-12-15d",
    "date": "15/12/2026",
    "titre": "Dimensionnement : 4 outils en 1",
