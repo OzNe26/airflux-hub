@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#14213a;-webkit-font-smoothing:antialiased}
-.top{background:#1e3560;color:#fff;padding:18px 24px 0;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px rgba(18,27,56,.18)}
+.top{background:linear-gradient(180deg,#1b3058 0%,#1e3560 100%);color:#fff;padding:18px 24px 0;position:sticky;top:0;z-index:20}
 .wrap{max-width:1120px;margin:0 auto}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:12px}
@@ -26,7 +26,7 @@ body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#142
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:0;background:transparent;color:#fff;opacity:.75;font:700 14px Montserrat,sans-serif;padding:11px 16px 13px;border-radius:12px 12px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px}
 .tabs button:hover{opacity:1;background:rgba(255,255,255,.08)}
-.tabs button.on{opacity:1;background:#26457a}
+.tabs button.on{opacity:1;background:#26457a;box-shadow:0 -1px 0 rgba(255,255,255,.08) inset}
 .tabs svg{width:18px;height:18px}
 .frames iframe{display:none;width:100%;border:0;min-height:calc(100vh - 140px);background:#f3f5f8}
 .frames iframe.on{display:block}
@@ -62,7 +62,7 @@ body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#142
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#tabs button')),box=document.getElementById('frames'),frames={};
   // Dans l'onglet, on masque la barre (logo + bouton Hub) et l'animation de l'outil intégré
-  var CSS='#vl,header .brand,#backHub{display:none!important}header{padding-top:18px!important}header .wrap{position:relative}header .bar{position:absolute;top:0;right:0;z-index:2}header h1{margin-top:4px!important;padding-right:200px}.page{animation:none!important}@media (max-width:600px){header .bar{position:static;justify-content:flex-end;margin-bottom:8px}header h1{padding-right:0}}';
+  var CSS='#vl,header .brand,#backHub{display:none!important}header{padding-top:22px!important;background:#26457a!important}header .wrap{position:relative}header .bar{position:absolute;top:0;right:0;z-index:2}header h1{margin-top:4px!important;padding-right:200px}.page{animation:none!important}@media (max-width:600px){header .bar{position:static;justify-content:flex-end;margin-bottom:8px}header h1{padding-right:0}}';
   function ajuste(f){try{var d=f.contentDocument;if(!d||!d.body)return;var h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);if(h&&Math.abs(f.offsetHeight-h)>2)f.style.height=h+'px';}catch(e){}}
   function prepare(f){
     try{
