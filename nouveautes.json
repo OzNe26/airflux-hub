@@ -1,13 +1,67 @@
 {
  "_aide": "Liste des nouveautés affichée par la cloche de l'accueil du hub. Ajouter les nouvelles entrées EN HAUT, avec un id unique et croissant (date + lettre).",
  "items": [
-  {"id": "2026-12-15c", "date": "15/12/2026", "titre": "Studio 3D de nouveau disponible", "texte": "Construisez une centrale en 3D directement dans le hub : nouvelle installation, remise à zéro, descente de gaine automatique au clic sur un compresseur.", "lien": "studio/"},
-  {"id": "2026-12-15b", "date": "15/12/2026", "titre": "Une icône par outil", "texte": "L'onglet du navigateur reprend maintenant l'icône de l'outil ouvert, Cartes comprises."},
-  {"id": "2026-12-15a", "date": "15/12/2026", "titre": "Argumentaire location dans la Bibliothèque", "texte": "Réflexe location, discours, financement, réponses aux objections, et le PDF Région Est à télécharger.", "lien": "bibliotheque/argumentaire-location/"},
-  {"id": "2026-12-14b", "date": "14/12/2026", "titre": "Location Leasecom", "texte": "Calcul du loyer au barème Leasecom, historique des devis et proposition commerciale prête à imprimer. Nouvelle section Finance & économie.", "lien": "leasecom/"},
-  {"id": "2026-12-14a", "date": "14/12/2026", "titre": "Fiche entreprise enrichie", "texte": "Comptes sur plusieurs années, graphiques, score de priorité, carte et chronologie.", "lien": "entreprise/"},
-  {"id": "2026-12-03a", "date": "03/12/2026", "titre": "Qualité d'air et Audit salle des compresseurs", "texte": "La classe ISO 8573-1 à garantir au client et une checklist d'audit avec rapport PDF.", "lien": "qualite-air/"},
-  {"id": "2026-11-25b", "date": "25/11/2026", "titre": "Go / No Go", "texte": "La matrice CAPEX / OPEX 2026 pour décider vite si une affaire vaut le coup.", "lien": "go-nogo/"},
-  {"id": "2026-11-25a", "date": "25/11/2026", "titre": "Trame d'appel : onglet Entretien", "texte": "Un guide en 6 étapes quand on a la bonne personne, avec 8 présentations au choix.", "lien": "trame/"}
+  {
+   "id": "2026-12-15d",
+   "date": "15/12/2026",
+   "titre": "Dimensionnement : 4 outils en 1",
+   "texte": "Cuve, diamètre de tuyauterie, groupe froid et qualité d’air réunis dans un seul outil, en onglets.",
+   "lien": "dimensionnement/"
+  },
+  {
+   "id": "2026-12-15c",
+   "date": "15/12/2026",
+   "titre": "Studio 3D de nouveau disponible",
+   "texte": "Construisez une centrale en 3D directement dans le hub : nouvelle installation, remise à zéro, descente de gaine automatique au clic sur un compresseur.",
+   "lien": "studio/"
+  },
+  {
+   "id": "2026-12-15b",
+   "date": "15/12/2026",
+   "titre": "Une icône par outil",
+   "texte": "L'onglet du navigateur reprend maintenant l'icône de l'outil ouvert, Cartes comprises."
+  },
+  {
+   "id": "2026-12-15a",
+   "date": "15/12/2026",
+   "titre": "Argumentaire location dans la Bibliothèque",
+   "texte": "Réflexe location, discours, financement, réponses aux objections, et le PDF Région Est à télécharger.",
+   "lien": "bibliotheque/argumentaire-location/"
+  },
+  {
+   "id": "2026-12-14b",
+   "date": "14/12/2026",
+   "titre": "Location Leasecom",
+   "texte": "Calcul du loyer au barème Leasecom, historique des devis et proposition commerciale prête à imprimer. Nouvelle section Finance & économie.",
+   "lien": "leasecom/"
+  },
+  {
+   "id": "2026-12-14a",
+   "date": "14/12/2026",
+   "titre": "Fiche entreprise enrichie",
+   "texte": "Comptes sur plusieurs années, graphiques, score de priorité, carte et chronologie.",
+   "lien": "entreprise/"
+  },
+  {
+   "id": "2026-12-03a",
+   "date": "03/12/2026",
+   "titre": "Qualité d'air et Audit salle des compresseurs",
+   "texte": "La classe ISO 8573-1 à garantir au client et une checklist d'audit avec rapport PDF.",
+   "lien": "qualite-air/"
+  },
+  {
+   "id": "2026-11-25b",
+   "date": "25/11/2026",
+   "titre": "Go / No Go",
+   "texte": "La matrice CAPEX / OPEX 2026 pour décider vite si une affaire vaut le coup.",
+   "lien": "go-nogo/"
+  },
+  {
+   "id": "2026-11-25a",
+   "date": "25/11/2026",
+   "titre": "Trame d'appel : onglet Entretien",
+   "texte": "Un guide en 6 étapes quand on a la bonne personne, avec 8 présentations au choix.",
+   "lien": "trame/"
+  }
  ]
 }

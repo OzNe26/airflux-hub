@@ -6,20 +6,20 @@
   var BASE = 'https://ozne26.github.io/airflux-hub/';
   var T = [
     {
+      href: BASE + 'dimensionnement/', after: '/reservoirs/',
+      k: 'dimensionnement cuve réservoir volume tuyauterie diamètre dn perte de charge réseau groupe froid sécheur puissance frigorifique eau glacée qualité d’air iso 8573 classe filtration point de rosée',
+      ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gdm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5fa8"/><stop offset="1" stop-color="#1e3560"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gdm1)"/><path d="M14 46L46 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M14 46l4-1-3-3zM46 14l-4 1 3 3z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M22 50h22M50 22v22" stroke="#9fb3db" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="8" fill="#e8332a"/><path d="M42.5 46h7M46 42.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      h3: 'Dimensionnement', tag: 'Cuve · Tuyauterie · Froid · Air',
+      p: 'Les 4 calculs de dimensionnement réunis en onglets : cuve, diamètre de tuyauterie, groupe froid et qualité d’air ISO 8573-1.',
+      chips: ['Cuve', 'Tuyauterie', 'Groupe froid', 'Qualité d’air']
+    },
+    {
       href: BASE + 'leasecom/', after: '/economies/',
       k: 'location leasecom loyer financement leasing crédit-bail barème coefficient mensuel trimestriel prélèvement maintenance proposition commerciale devis historique pdf',
       ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gls1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3f7e"/><stop offset="1" stop-color="#121b38"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gls1)"/><rect x="13" y="11" width="28" height="38" rx="5" fill="#fff"/><path d="M19 21h16M19 28h16M19 35h9" stroke="#b7c0e8" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="43" r="11" fill="#f5c400"/><path d="M48 38.5a6 6 0 1 0 0 9M38.5 41.5h7M38.5 44.5h7" stroke="#1e2d5a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
       h3: 'Location Leasecom', tag: 'Loyer · Proposition',
       p: 'Le loyer de location au barème Leasecom (mensuel ou trimestriel, maintenance comprise) et la proposition commerciale prête à imprimer pour le client.',
       chips: ['Barème', 'Historique', 'PDF']
-    },
-    {
-      href: BASE + 'qualite-air/', after: '/froid/',
-      k: 'qualité air comprimé iso 8573 8573-1 classe particules eau huile point de rosée filtre filtration charbon actif sécheur adsorption agroalimentaire pharmacie peinture',
-      ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gqa1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cc6b0"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gqa1)"/><path d="M26 12c0 0-12 14-12 23a12 12 0 0 0 24 0c0-9-12-23-12-23z" fill="#fff"/><path d="M20 36a6 6 0 0 0 6 6" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="36" y="34" width="18" height="18" rx="5" fill="#1e3560"/><path d="M41 43l3 3 6-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      h3: 'Qualité d’air', tag: 'ISO 8573-1 · Traitement',
-      p: 'La classe de qualité d’air qu’il faut au client selon son activité, ce qu’elle veut dire, et la chaîne de filtres et de sécheur à lui proposer.',
-      chips: ['Classe 1.4.1', 'Filtration', 'Sécheur']
     },
     {
       href: BASE + 'audit/', after: '/rdv/',
@@ -271,15 +271,29 @@
     return true;
   }
 
+  /* Les 4 outils réunis dans « Dimensionnement » : leurs tuiles sont retirées de l'accueil */
+  var DANS_DIM = ['/reservoirs/', '/tuyauterie/', '/froid/', '/qualite-air/'];
+  function regroupe() {
+    if (!document.querySelector('a.card[href="' + BASE + 'dimensionnement/"]')) return false;
+    DANS_DIM.forEach(function (h) {
+      document.querySelectorAll('a.card').forEach(function (a) {
+        var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+        if (u.pathname.slice(-h.length) === h) a.remove();
+      });
+    });
+    return true;
+  }
+
   var tries = 0;
   (function run() {
     studio();
     var ok = add();
+    var dim = regroupe();
     var sec = section();
     if (sec) compteurs();
     icones();
     var bell = cloche();
-    if ((ok && sec && bell) || ++tries > 40) return;
+    if ((ok && sec && bell && dim) || ++tries > 40) return;
     setTimeout(run, 150);
   })();
 })();
