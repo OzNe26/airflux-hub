@@ -31,6 +31,36 @@
     }
   ];
 
+  /* Studio 3D : la tuile de l'accueil chiffré est marquée « indisponible », on la rend active ici.
+     L'outil est hébergé sur Claude, il s'ouvre donc dans un nouvel onglet. */
+  var STUDIO = {
+    href: 'https://claude.ai/artifact/2CnPZezVFP3jgQ6QvxZJKJ',
+    k: 'studio 3d installation centrale air comprimé compresseur cuve sécheur azote eau glacée vide catalogue plan rendu isométrique métré chiffrage dxf autocad fiche client',
+    tag: 'Centrales en 3D',
+    p: 'Construire une centrale en 3D de A à Z : catalogue d’équipements, tuyauterie, métré, chiffrage, calculs et fiche client.',
+    chips: ['Catalogue', 'Métré', 'Fiche client']
+  };
+  function studio() {
+    if (document.querySelector('a.card[href="' + STUDIO.href + '"]')) return true;
+    var off = Array.prototype.find.call(document.querySelectorAll('.card.off'), function (c) {
+      var h = c.querySelector('h3'); return h && h.textContent.trim() === 'Studio 3D';
+    });
+    if (!off) return false;
+    var a = document.createElement('a');
+    a.className = 'card';
+    a.href = STUDIO.href; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('data-k', STUDIO.k);
+    a.innerHTML = off.innerHTML;
+    a.querySelector('.tag').textContent = STUDIO.tag;
+    a.querySelector('p').textContent = STUDIO.p;
+    a.querySelector('.chips').innerHTML = STUDIO.chips.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('');
+    var o = a.querySelector('.open');
+    o.className = 'open';
+    o.innerHTML = 'Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    off.parentNode.replaceChild(a, off);
+    return true;
+  }
+
   function add() {
     var done = 0;
     T.forEach(function (t) {
@@ -161,6 +191,7 @@
 
   var tries = 0;
   (function run() {
+    studio();
     var ok = add();
     var sec = section();
     if (sec) compteurs();
