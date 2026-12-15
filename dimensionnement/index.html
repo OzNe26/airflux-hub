@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#14213a;-webkit-font-smoothing:antialiased}
-.top{background:linear-gradient(180deg,#1b3058 0%,#1e3560 100%);color:#fff;padding:18px 24px 0;position:sticky;top:0;z-index:20}
+.top{background:#1e3560;color:#fff;padding:18px 24px 6px;position:sticky;top:0;z-index:20}
 .wrap{max-width:1120px;margin:0 auto}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:12px}
@@ -22,11 +22,11 @@ body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#142
 .hubt{font-size:20px;font-weight:800;line-height:1.05}.hubt small{display:block;font-size:11px;opacity:.75;font-weight:600;letter-spacing:.08em}
 .back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:8px 13px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
 .back:hover{background:rgba(255,255,255,.2)}
-.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:inline-flex;gap:4px;margin-top:16px;max-width:100%;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:4px}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;border:0;background:transparent;color:#fff;opacity:.75;font:700 14px Montserrat,sans-serif;padding:11px 16px 13px;border-radius:12px 12px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px}
-.tabs button:hover{opacity:1;background:rgba(255,255,255,.08)}
-.tabs button.on{opacity:1;background:#26457a;box-shadow:0 -1px 0 rgba(255,255,255,.08) inset}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;opacity:.8;font:700 14px Montserrat,sans-serif;padding:9px 15px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s,color .15s}
+.tabs button:hover{opacity:1;background:rgba(255,255,255,.1)}
+.tabs button.on{opacity:1;background:#fff;color:#1e3560;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .tabs svg{width:18px;height:18px}
 .frames iframe{display:none;width:100%;border:0;min-height:calc(100vh - 140px);background:#f3f5f8}
 .frames iframe.on{display:block}
@@ -37,7 +37,7 @@ body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#142
 #vl.on path{opacity:1;transform:none}
 #vl path:nth-child(1){transition-delay:.02s}#vl path:nth-child(2){transition-delay:.1s}#vl path:nth-child(3){transition-delay:.18s}
 @media (prefers-reduced-motion:reduce){#vl,#vl path{transition:none!important}}
-@media (max-width:600px){.top{padding:14px 12px 0}.back span{display:none}.hubt small{display:none}.wm{padding:7px 10px}.wm img{height:18px}.hubt{font-size:16px}.tabs button{padding:10px 11px 12px;font-size:13px}.tabs svg{display:none}}
+@media (max-width:600px){.top{padding:14px 12px 0}.back span{display:none}.hubt small{display:none}.wm{padding:7px 10px}.wm img{height:18px}.hubt{font-size:16px}.tabs button{padding:8px 10px;font-size:13px}.tabs svg{display:none}}
 @media print{.top,#vl{display:none!important}}
 </style>
 </head>
@@ -62,7 +62,7 @@ body{font-family:'Montserrat',system-ui,sans-serif;background:#f3f5f8;color:#142
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#tabs button')),box=document.getElementById('frames'),frames={};
   // Dans l'onglet, on masque la barre (logo + bouton Hub) et l'animation de l'outil intégré
-  var CSS='#vl,header .brand,#backHub{display:none!important}header{padding-top:22px!important;background:#26457a!important}header .wrap{position:relative}header .bar{position:absolute;top:0;right:0;z-index:2}header h1{margin-top:4px!important;padding-right:200px}.page{animation:none!important}@media (max-width:600px){header .bar{position:static;justify-content:flex-end;margin-bottom:8px}header h1{padding-right:0}}';
+  var CSS='#vl,header .brand,#backHub{display:none!important}header{padding-top:22px!important;background:#1e3560!important}header::after,header::before{display:none!important}header .wrap{position:relative}header .bar{position:absolute;top:0;right:0;z-index:2}header h1{margin-top:4px!important;padding-right:200px}.page{animation:none!important}@media (max-width:600px){header .bar{position:static;justify-content:flex-end;margin-bottom:8px}header h1{padding-right:0}}';
   function ajuste(f){try{var d=f.contentDocument;if(!d||!d.body)return;var h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);if(h&&Math.abs(f.offsetHeight-h)>2)f.style.height=h+'px';}catch(e){}}
   function prepare(f){
     try{
