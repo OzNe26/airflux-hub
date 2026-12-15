@@ -27,6 +27,19 @@
    ]
   },
   {
+   "id": "argumentaire-location-pdf",
+   "titre": "Argumentaire location – Région Est (PDF)",
+   "cat": "commercial",
+   "type": "pdf",
+   "url": "fichiers/Argumentaire_Bon_locatif_Region_EST.pdf",
+   "desc": "Le document d'origine en 12 pages, à imprimer ou à envoyer : réflexe location, discours, financement, objections, location vs achat.",
+   "tags": [
+    "Argumentaire",
+    "Location",
+    "PDF"
+   ]
+  },
+  {
    "id": "contrats",
    "titre": "Contrats de maintenance",
    "cat": "contrats",
