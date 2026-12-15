@@ -138,11 +138,33 @@
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
 
+  // Relève l'icône de chaque tuile pour l'afficher ensuite dans l'onglet de l'outil (voir ui.js)
+  function icones() {
+    var m = {};
+    document.querySelectorAll('a.card').forEach(function (a) {
+      var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+      if (u.origin !== location.origin) return;
+      var k = u.pathname.replace(/index\.html$/, '');
+      if (k === location.pathname) return;
+      var i = a.querySelector('.ico'); if (!i) return;
+      var svg = i.querySelector('svg'), img = i.querySelector('img'), src = '';
+      if (svg) {
+        var c = svg.cloneNode(true);
+        c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        c.setAttribute('width', '64'); c.setAttribute('height', '64');
+        src = 'data:image/svg+xml,' + encodeURIComponent(c.outerHTML);
+      } else if (img && img.src) src = img.src;
+      if (src) m[k] = src;
+    });
+    try { localStorage.setItem('airflux_icones_v1', JSON.stringify(m)); } catch (e) {}
+  }
+
   var tries = 0;
   (function run() {
     var ok = add();
     var sec = section();
     if (sec) compteurs();
+    icones();
     if ((ok && sec) || ++tries > 40) return;
     setTimeout(run, 150);
   })();

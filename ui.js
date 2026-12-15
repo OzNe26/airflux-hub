@@ -34,3 +34,20 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Airflux Hub : l'icône de l'onglet (et de la barre des tâches) reprend celle de la tuile de l'outil ouvert.
+   Les icônes sont relevées sur l'accueil du hub par tuiles.js (clé airflux_icones_v1). */
+(function () {
+  'use strict';
+  try {
+    var m = JSON.parse(localStorage.getItem('airflux_icones_v1') || '{}');
+    var p = location.pathname.replace(/index\.html$/, ''), best = '';
+    Object.keys(m).forEach(function (k) { if (p.indexOf(k) === 0 && k.length > best.length) best = k; });
+    if (!best) return;
+    Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (l) { l.parentNode.removeChild(l); });
+    var l = document.createElement('link');
+    l.rel = 'icon'; l.href = m[best];
+    if (/^data:image\/svg/.test(m[best])) l.type = 'image/svg+xml';
+    document.head.appendChild(l);
+  } catch (e) {}
+})();
