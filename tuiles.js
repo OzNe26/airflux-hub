@@ -116,7 +116,21 @@
     apres.parentNode.insertBefore(s, apres); // juste au-dessus de Technique
     return true;
   }
+  // Sections sans en-tête (3 outils ou moins, ex. Documents) : on ajoute le compteur « x outils »
+  function entetes() {
+    document.querySelectorAll('section').forEach(function (s) {
+      if (s.querySelector('.cnt')) return;
+      var h = s.firstElementChild;
+      if (!h || h.tagName !== 'H2' || !s.querySelector('.grid')) return;
+      var sh = document.createElement('div'); sh.className = 'sh';
+      var arr = document.createElement('div'); arr.className = 'arr';
+      var cnt = document.createElement('span'); cnt.className = 'cnt';
+      arr.appendChild(cnt);
+      s.insertBefore(sh, h); sh.appendChild(h); sh.appendChild(arr);
+    });
+  }
   function compteurs() {
+    entetes();
     document.querySelectorAll('section').forEach(function (s) {
       var cnt = s.querySelector('.cnt'), grid = s.querySelector('.grid');
       if (cnt && grid) { var n = grid.querySelectorAll('.card').length; cnt.textContent = n + ' outil' + (n > 1 ? 's' : ''); }
