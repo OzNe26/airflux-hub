@@ -1088,7 +1088,7 @@ function startTool(kind,opt){
 function stopTool(quiet){if(PG){freeGroup(PG);PG=null;}setGuides(null);if(PORTG){freeGroup(PORTG);PORTG=null;}if(!tool)return;if(tool.bh)scene.remove(tool.bh);tool=null;wake();$('place').classList.remove('on');hintText();dEl('draw').classList.remove('on');renderer.domElement.style.cursor='';$('hint').hidden=false;showSide(innerWidth>=900);if(!quiet&&innerWidth<900)showSide(true);}
 function drawHelp(){if(!tool)return;const n=tool.pts.length;
   let L=0;for(let i=1;i<n;i++)L+=Math.hypot(...tool.pts[i].map((v,k)=>v-tool.pts[i-1][k]));
-  dEl('dMsg').textContent=tool.kind==='drop'?'Clique sur un tuyau pour y poser une descente.':n===0?tool.duct?'Clique l\'équipement à ventiler, puis le mur de sortie.':'Clique le départ : un point bleu (raccord), un tuyau ou le vide.':'Clique les points suivants, puis « Terminer ». Longueur : '+fr(L,2)+' m';
+  dEl('dMsg').textContent=tool.kind==='drop'?'Clique sur un tuyau pour y poser une descente.':n===0?tool.duct?'Clique le 1er compresseur, puis les suivants (descente automatique), puis le mur de sortie.':'Clique le départ : un point bleu (raccord), un tuyau ou le vide.':'Clique les points suivants, puis « Terminer ». Longueur : '+fr(L,2)+' m';
   dEl('dOk').disabled=tool.kind==='pipe'&&(n<2||tool.hist.length<2);dEl('dBack').disabled=n===0;}
 function planPoint(ev){const r=renderer.domElement.getBoundingClientRect();mv.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mv,cam);return ray.ray.intersectPlane(plane,tmp)?[tmp.x,tmp.z]:null;}
 const pxM=()=>(ortho.right-ortho.left)/ortho.zoom/innerWidth;
@@ -1100,7 +1100,8 @@ function aim(x,z){const tol=Math.max(0.15,12*pxM()),h=num(dEl('dH').value,3),las
   if(tool.kind==='drop'){const s=snapPipe(x,z,tol*1.6);return s?{p:s.q,end:s.q[1],on:'pipe'}:null;}
   if(!tool.duct){let b=null;S.equipment.forEach(e=>ports(e).forEach(q=>{const d=Math.hypot(q.p[0]-x,q.p[2]-z);if(d<tol*1.3&&(!b||d<b.d))b={d,q};}));if(!b){const e=snapEq(x,z);if(e)ports(e).forEach(q=>{const d=Math.hypot(q.p[0]-x,q.p[2]-z);if(!b||d<b.d)b={d,q};});}
     if(b){const q=b.q;return {p:[+(q.p[0]+q.n[0]*.3).toFixed(3),h,+(q.p[2]+q.n[1]*.3).toFixed(3)],end:null,port:q.p,on:'eq'};}}
-  else{const e=snapEq(x,z);if(e)return {p:[e.x,h,e.z],end:e.y+e.h,on:'eq'};
+  else{const e=snapEq(x,z);if(e){const top=(e.y||0)+e.h;if(!last)return {p:[e.x,h,e.z],end:top,on:'eq'};
+      const p=Math.abs(e.x-last[0])>=Math.abs(e.z-last[2])?[e.x,h,last[2]]:[last[0],h,e.z];return {p,end:null,on:'eq',br:descent(e,p)};}
     const nw=nearestWall(x,z,wallSegs());if(last&&nw&&nw.d<Math.max(.5,tol*1.5)){const al=Math.abs(nw.s.nx)>.9?[nw.px+nw.s.nx*.05,h,last[2]]:[last[0],h,nw.pz+nw.s.nz*.05];return {p:al,end:null,on:'wall'};}}
   if(last){const c=Math.abs(x-last[0])>=Math.abs(z-last[2])?[x,last[2]]:[last[0],z];const s=snapPipe(c[0],c[1],tol);
     if(s&&(Math.abs(s.q[0]-last[0])<.02||Math.abs(s.q[2]-last[2])<.02))return {p:[s.q[0],h,s.q[2]],end:s.q[1],on:'pipe'};
@@ -1108,6 +1109,11 @@ function aim(x,z){const tol=Math.max(0.15,12*pxM()),h=num(dEl('dH').value,3),las
     return {p:Math.abs(x-last[0])>=Math.abs(z-last[2])?[R(x),h,last[2]]:[last[0],h,R(z)],end:null};}
   const s=snapPipe(x,z,tol);if(s)return {p:[s.q[0],h,s.q[2]],end:s.q[1],on:'pipe'};
   return {p:[R(x),h,R(z)],end:null};}
+// descente d'un équipement vers une gaine qui passe au-dessus
+function descent(e,p){const P=[[e.x,+((e.y||0)+e.h).toFixed(3),e.z],[e.x,p[1],e.z]];if(Math.hypot(p[0]-e.x,p[2]-e.z)>.05)P.push(p.slice());return P;}
+const hasDescent=e=>S.ducts.some(d=>[d.points[0],d.points[d.points.length-1]].some(q=>touchEq(q,e)));
+function ductOver(e){const f=footR(e),R=Math.max(f[0],f[1])+.3,top=(e.y||0)+e.h;let b=null;S.ducts.forEach(d=>{for(let i=0;i<d.points.length-1;i++){const A=d.points[i],B=d.points[i+1],dx=B[0]-A[0],dz=B[2]-A[2],L=dx*dx+dz*dz;if(L<.01||Math.min(A[1],B[1])<top+.05)continue;const t=clamp(((e.x-A[0])*dx+(e.z-A[2])*dz)/L,0,1),q=[A[0]+t*dx,A[1]+t*(B[1]-A[1]),A[2]+t*dz],k=Math.hypot(q[0]-e.x,q[2]-e.z);if(k<=R&&(!b||k<b.k))b={k,q,d};}});return b;}
+const ductSize=()=>({w:num(dEl('dGw').value,.5),h:num(dEl('dGh').value,.4)});
 function extend(pts,a){const o=pts.map(p=>p.slice()),l=o[o.length-1],push=p=>{const q=o[o.length-1];if(!q||Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>0.01)o.push(p);};
   if(!l){if(a.port){push(a.port.slice());push([a.p[0],a.port[1],a.p[2]]);}if(a.end!=null)push([a.p[0],a.end,a.p[2]]);push(a.p.slice());return o;}
   push([l[0],a.p[1],l[2]]);
@@ -1116,21 +1122,24 @@ function extend(pts,a){const o=pts.map(p=>p.slice()),l=o[o.length-1],push=p=>{co
 function toolClick(ev){if(tool.kind==='place'){placeClick(ev);return;}if(tool.any){twoClick(ev);return;}const q=planPoint(ev);if(!q)return;const a=aim(q[0],q[1]);
   if(tool.kind==='drop'){if(!a){toast('Clique directement sur un tuyau');return;}
     snapshot();const b=num(dEl('dB').value,1.4);S.drops.push({label:'V'+(S.drops.length+1),x:+a.p[0].toFixed(2),z:+a.p[2].toFixed(2),top:a.p[1],bottom:b,outlets:num(dEl('dO').value,1)});S=normalize(S);commit();return;}
-  tool.hist.push({pts:tool.pts,end:tool.end,port:tool.port});tool.pts=extend(tool.pts,a);tool.end=a.end;tool.port=a.port;preview(null);drawHelp();}
+  if(tool.duct&&!tool.pts.length){const e=snapEq(q[0],q[1]),o=e&&ductOver(e);
+    if(o){if(hasDescent(e)){toast(e.label+' a déjà sa descente');return;}snapshot();S.ducts.push({label:'Descente '+e.label,w:o.d.w,h:o.d.h,points:descent(e,o.q.map(v=>+v.toFixed(3)))});S=normalize(S);commit();toast('Descente ajoutée ✓ Clique le compresseur suivant ou « Annuler » pour sortir');return;}}
+  tool.hist.push({pts:tool.pts,end:tool.end,port:tool.port,br:(tool.br||[]).slice()});if(a.br)tool.br=(tool.br||[]).concat([a.br]);tool.pts=extend(tool.pts,a);tool.end=a.end;tool.port=a.port;preview(null);drawHelp();}
 function preview(a){if(PG){freeGroup(PG);PG=null;}if(!tool)return;PG=new THREE.Group();scene.add(PG);
   const P=tool.kind==='pipe'?(a?extend(tool.pts,a):tool.pts):[];const r=Math.max(0.05,3*pxM());
   const m=new THREE.MeshBasicMaterial({color:0xe8332a,depthTest:false,transparent:true});
   const dot=(p,k)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r*k,12,8),m);s.position.set(p[0],p[1],p[2]);s.renderOrder=40;PG.add(s);};
+  (tool.br||[]).concat(a&&a.br?[a.br]:[]).forEach(b=>dot(b[0],2.2));
   for(let i=0;i<P.length-1;i++){const A=new THREE.Vector3(...P[i]),B=new THREE.Vector3(...P[i+1]),d=B.clone().sub(A),L=d.length();if(L<.01)continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r*.6,L,8),m);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());c.renderOrder=40;PG.add(c);}
   P.forEach(p=>dot(p,1.2));if(a)dot(a.p,a.on?2.6:1.6);
   if(a&&tool.kind==='pipe'&&tool.pts.length){const l=tool.pts[tool.pts.length-1],D=Math.hypot(a.p[0]-l[0],a.p[2]-l[2]);if(D>.05)label(PG,fr(D,2)+' m',(a.p[0]+l[0])/2,a.p[1]+1,(a.p[2]+l[2])/2,{size:Math.max(.2,18*pxM()/SC),color:'#e8332a'});}}
-function toolBack(){if(!tool||!tool.hist||!tool.hist.length)return;const h=tool.hist.pop();tool.pts=h.pts;tool.end=h.end;tool.port=h.port;preview(null);drawHelp();}
+function toolBack(){if(!tool||!tool.hist||!tool.hist.length)return;const h=tool.hist.pop();tool.pts=h.pts;tool.end=h.end;tool.port=h.port;tool.br=h.br;preview(null);drawHelp();}
 function toolOk(){if(!tool)return;if(tool.kind==='drop'){stopTool();return;}if(tool.pts.length<2||tool.hist.length<2)return;
   const P=tool.pts.map(p=>p.map(v=>+v.toFixed(3))),l=P[P.length-1];if(tool.end!=null&&Math.abs(tool.end-l[1])>.02)P.push([l[0],+tool.end.toFixed(3),l[2]]);
   if(tool.port){if(Math.abs(tool.port[1]-l[1])>.02)P.push([l[0],tool.port[1],l[2]]);P.push(tool.port.slice());}
   // supprime les points alignés
   for(let i=P.length-2;i>0;i--){const a=P[i-1],b=P[i],c=P[i+1];const u=b.map((v,k)=>v-a[k]),w=c.map((v,k)=>v-b[k]);const cs=(u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/((Math.hypot(...u)*Math.hypot(...w))||1);if(cs>.999)P.splice(i,1);}
-  if(tool.duct){snapshot();S.ducts.push({label:'Gaine',w:num(dEl('dGw').value,.5),h:num(dEl('dGh').value,.4),points:P});S=normalize(S);const id=S.ducts[S.ducts.length-1].id;stopTool(true);commit();select({cat:'ducts',id});toast('Gaine ajoutée ✓');return;}
+  if(tool.duct){snapshot();const br=tool.br||[],z=ductSize();S.ducts.push(Object.assign({label:'Gaine',points:P},z));br.forEach(b=>S.ducts.push(Object.assign({label:'Descente',points:b},z)));S=normalize(S);const id=S.ducts[S.ducts.length-1-br.length].id;stopTool(true);commit();select({cat:'ducts',id});toast(br.length?'Gaine et descentes ajoutées ✓':'Gaine ajoutée ✓');return;}
   snapshot();S.pipes.push({label:FLUIDS[dEl('dF').value][0],fluid:dEl('dF').value,dn:num(dEl('dD').value,40),material:dEl('dM').value,points:P});S=normalize(S);const id=S.pipes[S.pipes.length-1].id;
   stopTool(true);commit();select({cat:'pipes',id});toast('Tuyau ajouté ✓');}
 dEl('dF').innerHTML=Object.keys(FLUIDS).map(k=>'<option value="'+k+'">'+FLUIDS[k][0]+'</option>').join('');
@@ -1407,15 +1416,15 @@ function touchEq(q,e){if(NOAIR[e.type]&&e.type!=='frl')return false;const f=foot
 function attached(A){const ids=new Set(A.map(a=>a.cat+a.it.id)),pipes=[],more=[];const eq=A.filter(a=>a.cat==='equipment'&&!INLINE[a.it.type]).map(a=>a.it),mp=A.filter(a=>a.cat==='pipes').map(a=>a.it);
   const on=(q,p,t=.15)=>p.points.some((a,i)=>i<p.points.length-1&&onSeg(q,a,p.points[i+1],t)!=null);
   mp.forEach(p=>{S.drops.forEach(d=>{if(!ids.has('drops'+d.id)&&on([d.x,d.top,d.z],p)){ids.add('drops'+d.id);more.push({cat:'drops',it:d});}});S.equipment.forEach(e=>{if(INLINE[e.type]&&!ids.has('equipment'+e.id)&&on([e.x,e.y,e.z],p,.3)){ids.add('equipment'+e.id);more.push({cat:'equipment',it:e});}});});
-  ['pipes','ducts'].forEach(cat=>S[cat].forEach(p=>{if(ids.has(cat+p.id))return;[0,1].forEach(end=>{const q=p.points[end?p.points.length-1:0];if(eq.some(e=>touchEq(q,e))||(cat==='pipes'&&mp.some(m=>on(q,m))))pipes.push({cat,ref:p,end,orig:p.points.map(x=>x.slice())});});}));
+  ['pipes','ducts'].forEach(cat=>S[cat].forEach(p=>{if(ids.has(cat+p.id))return;[0,1].forEach(end=>{const q=p.points[end?p.points.length-1:0];if(eq.some(e=>touchEq(q,e))||(cat==='pipes'&&mp.some(m=>on(q,m)))){const far=p.points[end?0:p.points.length-1];const linked=cat==='ducts'&&S.ducts.some(o=>o!==p&&(on(far,o,.2)||[o.points[0],o.points[o.points.length-1]].some(r=>on(r,p,.2))));pipes.push({cat,ref:p,end,slide:cat==='ducts'&&!linked,orig:p.points.map(x=>x.slice())});}});}));
   return {pipes,more:more.map(m=>Object.assign(m,{o:JSON.parse(JSON.stringify(m.it))}))};}
 // déplace un bout de tuyau en gardant des segments droits
 function reroute(pts,end,dx,dz,slide){let P=pts.map(p=>p.slice());if(end)P.reverse();const O=P.map(p=>p.slice()),n=P.length;let rx=dx,rz=dz;P[0][0]+=rx;P[0][2]+=rz;
   for(let i=1;i<n&&(Math.abs(rx)>1e-4||Math.abs(rz)>1e-4);i++){const a=O[i-1],b=O[i],ax=Math.abs(b[0]-a[0]),ay=Math.abs(b[1]-a[1]),az=Math.abs(b[2]-a[2]);const k=ax>=ay&&ax>=az?'x':ay>=az?'y':'z';if(k==='x')rx=0;else if(k==='z')rz=0;
-    if(i===n-1&&!slide){if(Math.abs(rx)>1e-4||Math.abs(rz)>1e-4){const A=P[i-1],B=P[i];let mid;if(k==='x'){const m=(A[0]+B[0])/2;mid=[[m,A[1],A[2]],[m,A[1],B[2]]];}else if(k==='z'){const m=(A[2]+B[2])/2;mid=[[A[0],A[1],m],[B[0],A[1],m]];}else mid=[[B[0],A[1],A[2]],[B[0],A[1],B[2]]];P.splice(i,0,...mid);}break;}
+    if(i===n-1&&!slide){if(Math.abs(rx)>1e-4||Math.abs(rz)>1e-4){const A=P[i-1],B=P[i];let mid;if(k==='x'){const m=(A[0]+B[0])/2;mid=[[m,A[1],A[2]],[m,A[1],B[2]]];}else if(k==='z'){const m=(A[2]+B[2])/2;mid=[[A[0],A[1],m],[B[0],A[1],m]];}else if(B[1]>A[1])mid=[[A[0],B[1],A[2]],[B[0],B[1],A[2]]];else mid=[[B[0],A[1],A[2]],[B[0],A[1],B[2]]];P.splice(i,0,...mid);}break;}
     P[i][0]+=rx;P[i][2]+=rz;}
   P=P.map(p=>p.map(v=>+v.toFixed(3))).filter((p,i,L)=>!i||Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1],p[2]-L[i-1][2])>.005);if(end)P.reverse();return P.length>1?P:pts;}
-function moveAll(M,at,dx,dz){M.concat(at.more).forEach(m=>shift(m.it,m.o,dx,dz));const done=new Map();at.pipes.forEach(k=>{const base=done.get(k.ref)||k.orig;const both=at.pipes.filter(j=>j.ref===k.ref).length===2;k.ref.points=both?k.orig.map(p=>[+(p[0]+dx).toFixed(3),p[1],+(p[2]+dz).toFixed(3)]):reroute(base,k.end,dx,dz,k.cat==='ducts');done.set(k.ref,k.ref.points);});}
+function moveAll(M,at,dx,dz){M.concat(at.more).forEach(m=>shift(m.it,m.o,dx,dz));const done=new Map();at.pipes.forEach(k=>{const base=done.get(k.ref)||k.orig;const both=at.pipes.filter(j=>j.ref===k.ref).length===2;k.ref.points=both?k.orig.map(p=>[+(p[0]+dx).toFixed(3),p[1],+(p[2]+dz).toFixed(3)]):reroute(base,k.end,dx,dz,k.slide);done.set(k.ref,k.ref.points);});}
 
 /* ---------- accroche et repères ---------- */
 function planAt(ev,y=0){const r=renderer.domElement.getBoundingClientRect();mv.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mv,cam);const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-y),v=new THREE.Vector3();return ray.ray.intersectPlane(pl,v)?[v.x,v.z]:null;}
