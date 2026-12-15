@@ -2,6 +2,13 @@
  "_aide": "Liste des nouveautés affichée par la cloche de l'accueil du hub. Ajouter les nouvelles entrées EN HAUT, avec un id unique et croissant (date + lettre).",
  "items": [
   {
+   "id": "2026-12-15g",
+   "date": "15/12/2026",
+   "titre": "Studio 3D : choix de la marque",
+   "texte": "Kaeser, Atlas Copco, CompAir, Ingersoll Rand, Boge… : la marque s’affiche sur la machine, dans le métré et dans la visite client.",
+   "lien": "studio/"
+  },
+  {
    "id": "2026-12-15f",
    "date": "15/12/2026",
    "titre": "Studio 3D : tuyaux raccordés tout seuls",

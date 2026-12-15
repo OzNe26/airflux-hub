@@ -178,6 +178,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px"><label>Longueur (m)<input id="sL" type="number" min="2" step="0.5"></label><label>Largeur (m)<input id="sW" type="number" min="2" step="0.5"></label><label>Hauteur (m)<input id="sH" type="number" min="2" step="0.1"></label></div>
       <div style="margin-top:10px"><b>2. Pose tes équipements</b><br>Glisse un compresseur, une cuve, un sécheur… depuis la liste ci-dessous.</div>
       <div style="margin-top:8px"><b>3. Relie-les</b><br>« Tracer un tuyau », dans Réseau, d'un point bleu à l'autre.</div></div>
+    <div class="fr" style="margin-top:0"><label for="brSel" style="width:auto;white-space:nowrap">Marque des machines</label><select id="brSel"></select></div>
+    <datalist id="brandL"></datalist>
     <input id="catQ" type="search" placeholder="Chercher : cuve 1000, sécheur, VSD…" aria-label="Chercher un équipement">
     <button class="big" id="refNew" style="margin-top:8px;padding:10px">+ Créer ma propre référence</button>
     <div class="chips" id="catG"></div>
@@ -303,7 +305,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <h3>Créer ma référence</h3>
   <div class="g2">
     <label>Type (forme 3D)<select id="rType"></select></label><label>Nom affiché<input id="rName"></label>
-    <label>Marque<input id="rBrand"></label><label>Modèle<input id="rModel"></label>
+    <label>Marque<input id="rBrand" list="brandL"></label><label>Modèle<input id="rModel"></label>
     <label>Largeur (m)<input id="rW" type="number" step="0.01"></label><label>Profondeur (m)<input id="rD" type="number" step="0.01"></label>
     <label>Hauteur (m)<input id="rH" type="number" step="0.01"></label><label>Couleur<input id="rCol" type="color" style="padding:2px;height:35px"></label>
     <label id="rKwL">Puissance (kW)<input id="rKw" type="number"></label><label id="rFlL">Débit (m³/h)<input id="rFl" type="number"></label><label id="rVoL">Volume (L)<input id="rVo" type="number"></label>
@@ -670,7 +672,7 @@ function equip(g,e){
     bx(g,w,0.08,d,'#30333a',0,0.04,0);
     bx(g,w,h-0.08,d,c,0,0.08+(h-0.08)/2,0);
     bx(g,w*0.9,(h-0.08)*0.55,0.01,'#ffffff',0,0.08+(h-0.08)*0.42,d/2+0.006,false);
-    const L=textTex('AIRFLUX',{color:'#e0661a',font:'900 80px Arial,sans-serif',pad:10});const p=new THREE.Mesh(new THREE.PlaneGeometry(w*0.7,w*0.7/L.aspect),new THREE.MeshBasicMaterial({map:L.tx,transparent:true}));p.position.set(0,h*0.5,d/2+0.012);g.add(p);
+    const L=textTex(e.brand||'AIRFLUX',{color:'#e0661a',font:'900 80px Arial,sans-serif',pad:10});const p=new THREE.Mesh(new THREE.PlaneGeometry(w*0.7,w*0.7/L.aspect),new THREE.MeshBasicMaterial({map:L.tx,transparent:true}));p.position.set(0,h*0.5,d/2+0.012);g.add(p);
     const fr_=Math.min(w,d)*0.34; cy(g,fr_,0.05,'#3a3d42',0,h+0.025,0,true,32); cy(g,fr_*0.75,0.052,'#5b6068',0,h+0.03,0,false,32);
     for(let i=0;i<4;i++){const b=bx(g,fr_*1.4,0.01,0.03,'#9aa0a8',0,h+0.06,0,false);b.rotation.y=i*Math.PI/4;}
     if(e.number){const N=textTex(e.number,{color:'#111',font:'900 90px Arial,sans-serif',pad:10});const q=new THREE.Mesh(new THREE.PlaneGeometry(0.14*N.aspect,0.14),new THREE.MeshBasicMaterial({map:N.tx,transparent:true}));q.position.set(w/2-0.12,0.25,d/2+0.012);g.add(q);}
@@ -859,9 +861,9 @@ function renderForm(){const W=$('formWrap');W.innerHTML='';$('insp').classList.t
     else if(t==='pts'){inp=document.createElement('textarea');inp.style.minHeight='90px';inp.value=it[k].map(p=>p.map(v=>+v.toFixed(3)).join(' ')).join('\n');
       inp.oninput=()=>{const p=inp.value.split(/\n|;/).map(l=>l.trim().split(/[\s,]+/).map(s=>parseFloat(s))).filter(a=>a.length===3&&a.every(isFinite));if(p.length>=2)onEdit(()=>{it[k]=p;});};
       const r=document.createElement('div');r.style.marginTop='6px';const l=document.createElement('div');l.className='small';l.textContent=a;r.append(l,inp);box.appendChild(r);return;}
-    else if(t==='col'){inp=document.createElement('input');inp.type='color';inp.value=it[k];inp.oninput=()=>onEdit(()=>{it[k]=inp.value;});}
+    else if(t==='col'){inp=document.createElement('input');inp.type='color';inp.value=it[k];inp.oninput=()=>onEdit(()=>{it[k]=inp.value;const b=sel.cat==='equipment'&&BRM[it.type]&&brKey(it.brand);if(b){BRC.col[b]=inp.value;brSave();}});}
     else{inp=document.createElement('input');inp.type=t==='n'?'number':'text';if(t==='n')inp.step='0.05';inp.value=it[k]==null?'':it[k];
-      inp.oninput=()=>{if(t==='n'){const v=num(inp.value,NaN);if(!isFinite(v))return;onEdit(()=>{it[k]=v;if(sel.cat==='equipment'&&k==='volume'&&(it.type==='tank'||it.type==='tank_h')){Object.assign(it,volDims(it.type,v));}});}else onEdit(()=>{it[k]=inp.value;});};}
+      inp.oninput=()=>{if(t==='n'){const v=num(inp.value,NaN);if(!isFinite(v))return;onEdit(()=>{it[k]=v;if(sel.cat==='equipment'&&k==='volume'&&(it.type==='tank'||it.type==='tank_h')){Object.assign(it,volDims(it.type,v));}});}else onEdit(()=>{it[k]=inp.value;});};if(k==='brand'&&sel.cat==='equipment'){inp.setAttribute('list','brandL');inp.onchange=()=>{const b=brKey(inp.value);if(b){it.brand=b;if(BRM[it.type])it.color=brCol(b);build();renderForm();renderList();renderBom();}};}}
     box.appendChild(fieldRow(t==='sel'?(SELN[k]||k):(a||k),inp));});
   const row=document.createElement('div');row.className='frow';
   const dup=document.createElement('button');dup.textContent='Dupliquer';dup.onclick=duplicate;
@@ -899,7 +901,7 @@ function bomRows(){const rows=[];const add=(g,l,v)=>rows.push([g,l,v]);
   const hose=S.machines.filter(m=>m.drop&&S.drops.some(d=>d.id===m.drop)).length;if(hose)add('Raccords & accessoires','Flexibles vers machines',hose);
   let dt=0;S.ducts.forEach(g=>{for(let i=0;i<g.points.length-1;i++){const a=g.points[i],c=g.points[i+1];dt+=Math.hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]);}});
   if(dt)add('Ventilation','Gaines ('+S.ducts.length+')',fr(dt,1)+' m');
-  const eq={};S.equipment.forEach(e=>{if(NOBOM[e.type])return;const ref=[e.brand,e.model].filter(Boolean).join(' '),vv=e.vsd==='oui'?' vitesse variable':'';const k=e.model?TYPES[e.type].n+' '+ref:e.type==='compressor'&&e.power?TYPES.compressor.n+' '+e.power+' kW'+vv:e.type==='tank'?'Cuve '+Math.round(e.volume)+' L':e.type==='tank_h'?'Cuve horizontale '+Math.round(e.volume)+' L':e.type==='chiller'&&e.cold?'Groupe eau glacée '+e.cold+' kW froid':HASKW[e.type]&&e.power?TYPES[e.type].n+' '+e.power+' kW':HASFLOW[e.type]&&e.flow?TYPES[e.type].n+' '+e.flow+' m³/h':HASVOL[e.type]&&e.volume?TYPES[e.type].n+' '+Math.round(e.volume)+' L':['box','container'].includes(e.type)?e.label:TYPES[e.type].n;eq[k]=(eq[k]||0)+1;});
+  const eq={};S.equipment.forEach(e=>{if(NOBOM[e.type])return;const ref=[e.brand,e.model].filter(Boolean).join(' '),vv=e.vsd==='oui'?' vitesse variable':'';const k=e.model?TYPES[e.type].n+' '+ref:e.type==='compressor'&&e.power?TYPES.compressor.n+' '+e.power+' kW'+vv:e.type==='tank'?'Cuve '+Math.round(e.volume)+' L':e.type==='tank_h'?'Cuve horizontale '+Math.round(e.volume)+' L':e.type==='chiller'&&e.cold?'Groupe eau glacée '+e.cold+' kW froid':HASKW[e.type]&&e.power?TYPES[e.type].n+' '+e.power+' kW':HASFLOW[e.type]&&e.flow?TYPES[e.type].n+' '+e.flow+' m³/h':HASVOL[e.type]&&e.volume?TYPES[e.type].n+' '+Math.round(e.volume)+' L':['box','container'].includes(e.type)?e.label:TYPES[e.type].n;const kb=e.brand&&!e.model?k+' – '+e.brand:k;eq[kb]=(eq[kb]||0)+1;});
   Object.entries(eq).forEach(([k,v])=>add('Équipements',k,v));
   if(S.machines.length)add('Équipements','Machines / postes alimentés',S.machines.length);
   return rows;}
@@ -1245,7 +1247,7 @@ function infoCards(box,head,list){box.innerHTML='';if(head){const c=document.cre
 dEl('gGo').onclick=()=>{const v=(id,d,a,b)=>clamp(num(dEl(id).value,d),a,b);
   const r=guided({L:v('gL',20,4,200),W:v('gW',12,4,200),H:v('gH',5,2.6,20),nc:Math.round(v('gNc',1,1,8)),kw:v('gKw',22,2,500),vol:v('gVol',1000,50,20000),dry:dEl('gDry').value==='1',np:Math.round(v('gNp',4,0,60)),out:+dEl('gOut').value,net:dEl('gNet').value,name:dEl('gName').value.trim()});
   if(r.err){infoCards(dEl('gOut2'),null,[r.err]);return;}
-  snapshot();S=normalize(r.scene);curId=null;curTeam=null;dEl('pname').value=S.name;sel=null;dirty=true;setView('iso');renderAll();infoCards(dEl('gOut2'),'Installation créée. Ajuste-la dans « Projet ».',r.warn);if(innerWidth<900)showSide(false);};
+  r.scene.equipment.forEach(e=>brand(e,BRC.sel));snapshot();S=normalize(r.scene);curId=null;curTeam=null;dEl('pname').value=S.name;sel=null;dirty=true;setView('iso');renderAll();infoCards(dEl('gOut2'),'Installation créée. Ajuste-la dans « Projet ».',r.warn);if(innerWidth<900)showSide(false);};
 
 /* ================= POINTS À VÉRIFIER ================= */
 function inPoly(x,z,ol){let c=false;for(let i=0,j=ol.length-1;i<ol.length;j=i++){const a=ol[i],b=ol[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
@@ -1506,9 +1508,18 @@ function bar(on){$('place').classList.toggle('on',on);$('hint').hidden=on&&inner
 function startTwo(kind){stopTool(true);select(null);tool={kind,any:true,pts:[]};$('place').className='two on';$('plMsg').textContent=TWO[kind].t;bar(true);renderer.domElement.style.cursor='crosshair';if(VIEW.mode==='3d')setView('top');hintText();}
 function startPlace(entry,vi){stopTool(true);select(null);tool={kind:'place',any:true,entry,vi:vi==null?(entry.def||0):vi,rot:0};$('place').className='on';const V=$('plVar');V.innerHTML='';(entry.v||[]).forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.n;V.appendChild(o);});V.hidden=!(entry.v&&entry.v.length>1);V.value=tool.vi;bar(true);renderer.domElement.style.cursor='copy';ghost();hintText();}
 $('plVar').onchange=()=>{if(tool&&tool.kind==='place'){tool.vi=+$('plVar').value;ghost();}};
+/* ---------- marques : nom en texte simple et couleur indicative, modifiable et mémorisée ---------- */
+const BRANDS={'Kaeser':'#f5c400','Atlas Copco':'#8fa3ad','CompAir':'#2d6fc0','Ingersoll Rand':'#d9d4c4','Boge':'#2f5f9e','Gardner Denver':'#3b5b7a','Mauguière':'#2f8fc4','Worthington':'#4a7a9c','Bernard':'#c0392b'};
+const BRM={compressor:1,comp_tank:1,piston:1,oilfree:1,scroll:1,pistonof:1,hpiston:1,mobile:1,booster:1,vacuum:1},BRN={dryer:1,ads_dryer:1};
+const BK='airflux-studio-marques';let BRC={sel:'',col:{}};try{const q=JSON.parse(localStorage.getItem(BK)||'null');if(q&&q.col)BRC={sel:String(q.sel||''),col:q.col};}catch(e){}
+const brSave=()=>{try{localStorage.setItem(BK,JSON.stringify(BRC));}catch(e){}};
+const brKey=b=>Object.keys(BRANDS).find(k=>deb(k)===deb(b||''))||'';
+const brCol=b=>hex(BRC.col[b],BRANDS[b]);
+function brand(it,b){if(!b||!(BRM[it.type]||BRN[it.type]))return it;it.brand=b;if(BRM[it.type])it.color=brCol(b);return it;}
+function brandAll(it){snapshot();const k=brKey(it.brand);let n=0;S.equipment.forEach(e=>{if(!(BRM[e.type]||BRN[e.type])||e.model)return;e.brand=it.brand;if(BRM[e.type])e.color=k?brCol(k):it.color;n++;});commit();renderForm();toast('Marque appliquée à '+n+' machines ✓');}
 function entryItem(en,vi){const v=en.v&&en.v[vi]||{};return Object.assign({},JSON.parse(JSON.stringify(en.it||{})),JSON.parse(JSON.stringify(v.it||{})));}
 function oneNorm(cat,it){return normalize({building:S.building,[cat]:[it]})[cat][0];}
-function ghost(){const x=tool.item?[tool.item.x,tool.item.z]:null;if(PG){freeGroup(PG);PG=null;}const en=tool.entry,cat=en.cat||'equipment';tool.cat=cat;const it=oneNorm(cat,Object.assign(entryItem(en,tool.vi),{x:0,z:0}));if(it.rot!=null)it.rot=(it.rot+tool.rot)%360;if(it.type==='roofvent')it.y=S.building.height;tool.item=it;
+function ghost(){const x=tool.item?[tool.item.x,tool.item.z]:null;if(PG){freeGroup(PG);PG=null;}const en=tool.entry,cat=en.cat||'equipment';tool.cat=cat;const raw=Object.assign(entryItem(en,tool.vi),{x:0,z:0});if(cat==='equipment'&&!en.custom)brand(raw,BRC.sel);const it=oneNorm(cat,raw);if(it.rot!=null)it.rot=(it.rot+tool.rot)%360;if(it.type==='roofvent')it.y=S.building.height;tool.item=it;
   PG=new THREE.Group();const inner=new THREE.Group();inner.rotation.y=(it.rot||0)*T2R;PG.add(inner);
   if(cat==='equipment')equip(inner,it);else if(cat==='machines')machine(inner,it);else if(cat==='columns')bx(inner,it.size,S.building.height,it.size,it.color,0,S.building.height/2,0);else bx(inner,it.width,it.height,.1,it.color,0,(it.sill||0)+it.height/2,0);
   scene.add(PG);PG.visible=false;if(x)ghostAt(x[0],x[1]);$('plMsg').textContent='Clique pour poser : '+(it.label||en.n);wake();}
@@ -1579,7 +1590,7 @@ const CAT=[
   {n:'Fenêtre',cat:'doors',it:{kind:'fenetre',width:2,height:1.2,sill:1.1,color:'#f2f4f6'}},{n:'Poteau',cat:'columns',it:{size:.3},v:[.2,.3,.4,.5].map(s=>({n:s*100+' × '+s*100+' cm',it:{size:s}})),def:1}]},
 ];
 /* ---------- catalogue étendu ---------- */
-function canopy(g,e,t,tc='#ffffff'){const {w,d,h,color:c}=e;bx(g,w,.1,d,'#2b2f36',0,.05,0);bx(g,w,h-.1,d,c,0,.1+(h-.1)/2,0);bx(g,.012,h*.8,.008,'#59616c',0,h*.52,d/2+.005,false);louvers(g,w*.27,h*.45,d/2+.006,w*.36,h*.5,9,'#59616c');screen(g,-w*.28,h*.76,d/2+.015);if(t)plate(g,t,w*.34,-w*.26,h*.48,d/2+.01,tc);hcyl(g,.05,.1,'#9aa0a8',w/2+.05,h*.75,0);}
+function canopy(g,e,t,tc='#ffffff'){const {w,d,h,color:c}=e;bx(g,w,.1,d,'#2b2f36',0,.05,0);bx(g,w,h-.1,d,c,0,.1+(h-.1)/2,0);bx(g,.012,h*.8,.008,'#59616c',0,h*.52,d/2+.005,false);louvers(g,w*.27,h*.45,d/2+.006,w*.36,h*.5,9,'#59616c');screen(g,-w*.28,h*.76,d/2+.015);if(t)plate(g,t,w*.34,-w*.26,h*.48,d/2+.01,tc);if(e.brand)plate(g,e.brand,w*.3,-w*.26,h*.92,d/2+.01,'#1d2430');hcyl(g,.05,.1,'#9aa0a8',w/2+.05,h*.75,0);}
 function skid(g,w,d){[-1,1].forEach(a=>bx(g,w,.1,.1,'#3a3f47',0,.05,a*(d/2-.06)));[-1,0,1].forEach(a=>bx(g,.1,.08,d,'#3a3f47',a*(w/2-.06),.05,0,false));}
 function vbottle(g,r,h,c,x,z,cap='#1d1f23'){cy(g,r,h*.82,c,x,h*.41,z,true,16);sph(g,r,cap,x,h*.82,z,.9);cy(g,r*.35,h*.09,'#c9a227',x,h*.95,z,false,8);}
 function wheel(g,r,t,x,z){hcyl(g,r,t,'#20242b',x,r,z,'x');hcyl(g,r*.5,t+.01,'#b7bec6',x,r,z,'x',false);}
@@ -1713,7 +1724,7 @@ Object.assign(PORTS,{ecosphair:[[-.5,.8,-.2,-1,0],[-.5,.8,.2,-1,0],[.5,.8,-.2,1,
 const ICO={pipe:'<path d="M4 18V9h12V5M16 5h4"/>',drop:'<path d="M3 5h18M12 5v10M9 15h6v4H9z"/>',duct:'<path d="M3 8h12v8H3zM15 10l6-4v12l-6-4"/>',wall:'<path d="M3 19V7h18v12zM3 13h18M9 7v6M15 13v6"/>',zone:'<path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8" stroke-dasharray="3 2"/>',dim:'<path d="M4 6v12M20 6v12M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/>'};
 const THUMB={};let CUSTOM=[];
 function makeThumbs(list){let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return;}R.setSize(168,124,false);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0xb8b2a8,.85));const l=new THREE.DirectionalLight(0xffffff,.5);l.position.set(3,6,5);sc.add(l);const c=new THREE.OrthographicCamera(-1,1,1,-1,-50,100);c.position.set(6,5,8);c.lookAt(0,0,0);c.updateMatrixWorld();
-  list.forEach(en=>{try{const cat=en.cat,it=oneNorm(cat,Object.assign(entryItem(en,en.def||0),{x:0,z:0}));const g=new THREE.Group();if(cat==='equipment')equip(g,it);else if(cat==='machines')machine(g,it);else if(cat==='columns')bx(g,it.size,2.2,it.size,it.color,0,1.1,0);else doorDraw(g,it,it.height,1);sc.add(g);g.updateMatrixWorld(true);
+  list.forEach(en=>{try{const cat=en.cat,it=oneNorm(cat,cat==='equipment'&&!en.custom?brand(Object.assign(entryItem(en,en.def||0),{x:0,z:0}),BRC.sel):Object.assign(entryItem(en,en.def||0),{x:0,z:0}));const g=new THREE.Group();if(cat==='equipment')equip(g,it);else if(cat==='machines')machine(g,it);else if(cat==='columns')bx(g,it.size,2.2,it.size,it.color,0,1.1,0);else doorDraw(g,it,it.height,1);sc.add(g);g.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(g),v=new THREE.Vector3();let x0=9e9,x1=-9e9,y0=9e9,y1=-9e9;for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){v.set(x,y,z).applyMatrix4(c.matrixWorldInverse);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
     const a=168/124;let hh=Math.max((y1-y0)/2,(x1-x0)/2/a)*1.08;c.left=(x0+x1)/2-hh*a;c.right=(x0+x1)/2+hh*a;c.top=(y0+y1)/2+hh;c.bottom=(y0+y1)/2-hh;c.updateProjectionMatrix();R.render(sc,c);en.th=R.domElement.toDataURL('image/png');sc.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();});}catch(e){}});
   R.dispose();R.forceContextLoss&&R.forceContextLoss();}
@@ -1730,6 +1741,9 @@ function renderCat(){const B=$('catList'),q=deb($('catQ').value.trim());B.innerH
       if(en.custom){const w=document.createElement('div');w.className='cw';const d=document.createElement('button');d.className='cx';d.textContent='×';d.setAttribute('aria-label','Supprimer '+en.n);d.onclick=()=>{if(d.dataset.c){delCustom(en);}else{d.dataset.c=1;d.textContent='Effacer ?';}};w.append(c,d);g.appendChild(w);}else g.appendChild(c);});});
   if(!n){const d=document.createElement('div');d.className='small';d.textContent='Rien trouvé. Crée ta propre référence avec le bouton ci-dessus.';B.appendChild(d);}}
 $('catQ').oninput=renderCat;
+$('brSel').innerHTML='<option value="">Sans marque (Airflux)</option>'+Object.keys(BRANDS).map(b=>'<option>'+b+'</option>').join('');if(!BRANDS[BRC.sel])BRC.sel='';$('brSel').value=BRC.sel;$('brandL').innerHTML=Object.keys(BRANDS).map(b=>'<option value="'+b+'">').join('');
+const brThumbs=()=>{makeThumbs(CAT.flatMap(g=>g.L).filter(e=>e.it&&(BRM[e.it.type]||BRN[e.it.type])));renderCat();};
+$('brSel').onchange=()=>{BRC.sel=$('brSel').value;brSave();brThumbs();if(tool&&tool.kind==='place')ghost();};
 
 /* ---------- mes références ---------- */
 const CK='airflux-studio-refs';
@@ -1753,7 +1767,7 @@ $('rOk').onclick=async()=>{const t=$('rType').value,name=$('rName').value.trim()
   const en=await saveRef('equipment',it,name);$('rOk').disabled=false;$('mRef').classList.remove('on');['rName','rModel','rKw','rFl','rVo'].forEach(i=>$(i).value='');startPlace(en);};
 
 /* ---------- panneau de propriétés ---------- */
-function quickBar(box,cat,it){const r=document.createElement('div');r.className='qb';const B=(t,f,tt)=>{const b=document.createElement('button');b.textContent=t;b.title=tt||t;b.onclick=f;r.appendChild(b);};if(it.rot!=null)B('Tourner',()=>rotateSel(90),'Tourner de 90° (R)');B('Dupliquer',duplicate,'Ctrl+D');if(cat==='equipment'||cat==='machines')B('+ Mes références',()=>saveRef(cat,it,it.label),'Garder cet équipement dans le catalogue');box.appendChild(r);}
+function quickBar(box,cat,it){const r=document.createElement('div');r.className='qb';const B=(t,f,tt)=>{const b=document.createElement('button');b.textContent=t;b.title=tt||t;b.onclick=f;r.appendChild(b);};if(it.rot!=null)B('Tourner',()=>rotateSel(90),'Tourner de 90° (R)');B('Dupliquer',duplicate,'Ctrl+D');if(cat==='equipment'&&it.brand&&(BRM[it.type]||BRN[it.type]))B('Même marque partout',()=>brandAll(it),'Mettre cette marque sur toutes les machines sans modèle précis');if(cat==='equipment'||cat==='machines')B('+ Mes références',()=>saveRef(cat,it,it.label),'Garder cet équipement dans le catalogue');box.appendChild(r);}
 function fieldOk(it,k){const t=it.type;if(k==='volume')return HASVOL[t];if(k==='power')return HASKW[t];if(k==='flow')return HASFLOW[t];if(k==='vsd')return t==='compressor'||t==='booster';if(k==='cold')return t==='chiller';if(k==='number')return t==='compressor'||t==='dryer';return true;}
 function multiForm(W){const A=selAll(),b=document.createElement('div');b.className='card';const t=document.createElement('b');t.textContent=A.length+' éléments sélectionnés';b.appendChild(t);const g=document.createElement('div');g.className='qb';[['Aligner en X',()=>align('x')],['Aligner en Z',()=>align('z')],['Répartir en X',()=>spread('x')],['Répartir en Z',()=>spread('z')],['Tourner',()=>rotateSel(90)],['Dupliquer',duplicate],['Supprimer',removeSel],['Fermer',()=>select(null)]].forEach(([n,f])=>{const k=document.createElement('button');k.textContent=n;k.onclick=f;g.appendChild(k);});b.appendChild(g);const s=document.createElement('div');s.className='small';s.textContent='L\'alignement se fait sur le premier élément sélectionné.';b.appendChild(s);W.appendChild(b);}
 
@@ -1802,7 +1816,7 @@ function bakeScene(){
   }finally{Object.assign(VIEW,keep,{full:false});build();}
   const bin=new Uint8Array(size);let o=0;parts.forEach(u=>{bin.set(u,o);o+=u.length;});let str='';for(let i=0;i<bin.length;i+=32768)str+=String.fromCharCode.apply(null,bin.subarray(i,i+32768));
   const at=e=>{let x=e.x,z=e.z,r=(e.rot||0)*T2R;if(WALLMOUNT[e.type]){const k=nearestWall(x,z,segs);if(k){x=k.px+k.s.nx*(.1+e.d/2);z=k.pz+k.s.nz*(.1+e.d/2);r=Math.atan2(k.s.nx,k.s.nz);}}return {x,z,rot:r};};
-  const inf=(e,t)=>{const L=[];if(t&&t!==e.label)L.push(t);const ref=[e.brand,e.model].filter(Boolean).join(' ');if(ref)L.push('Modèle : '+ref);if(e.power)L.push('Puissance : '+fr(e.power,e.power%1?1:0)+' kW');if(e.cold)L.push('Puissance froid : '+e.cold+' kW');if(e.flow)L.push('Débit : '+e.flow+' m³/h');if(e.volume)L.push('Volume : '+Math.round(e.volume)+' L');L.push('Encombrement : '+fr(e.w,2)+' × '+fr(e.d,2)+' × '+fr(e.h,2)+' m (L × P × H)');return L;};
+  const inf=(e,t)=>{const L=[];if(t&&t!==e.label)L.push(t);const ref=[e.brand,e.model].filter(Boolean).join(' ');if(ref)L.push((e.model?'Modèle : ':'Marque : ')+ref);if(e.power)L.push('Puissance : '+fr(e.power,e.power%1?1:0)+' kW');if(e.cold)L.push('Puissance froid : '+e.cold+' kW');if(e.flow)L.push('Débit : '+e.flow+' m³/h');if(e.volume)L.push('Volume : '+Math.round(e.volume)+' L');L.push('Encombrement : '+fr(e.w,2)+' × '+fr(e.d,2)+' × '+fr(e.h,2)+' m (L × P × H)');return L;};
   const items=S.equipment.filter(e=>e.type!=='person').map(e=>Object.assign(at(e),{y:e.y||0,w:e.w,d:e.d,h:e.h,n:e.label||TYPES[e.type].n,i:inf(e,TYPES[e.type].n),solid:!WALLMOUNT[e.type]&&!INLINE[e.type]&&!PASS[e.type]&&(e.y||0)<1.9&&e.h>.3,main:!NOAIR[e.type]})).concat(S.machines.map(m=>Object.assign(at(m),{y:0,w:m.w,d:m.d,h:m.h,n:m.label||MKIND[m.kind],i:inf(m,MKIND[m.kind]),solid:m.kind!=='pont'&&m.kind!=='cabine'})));
   const len=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(...p[i].map((c,k)=>c-p[i-1][k]));return l;};
   const lines=S.pipes.map(p=>({n:p.label||FLUIDS[p.fluid][0],p:p.points,r:pr(p.dn),i:['Fluide : '+FLUIDS[p.fluid][0],'Diamètre : DN'+p.dn,'Matériau : '+p.material,'Longueur : '+fr(len(p.points),1)+' m',p.status==='existing'?'Réseau existant':'À poser']}))
