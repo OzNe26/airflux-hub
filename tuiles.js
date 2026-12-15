@@ -31,10 +31,9 @@
     }
   ];
 
-  /* Studio 3D : la tuile de l'accueil chiffré est marquée « indisponible », on la rend active ici.
-     L'outil est hébergé sur Claude, il s'ouvre donc dans un nouvel onglet. */
+  /* Studio 3D : la tuile de l'accueil chiffré est marquée « indisponible », on la rend active ici. */
   var STUDIO = {
-    href: 'https://claude.ai/artifact/2CnPZezVFP3jgQ6QvxZJKJ',
+    href: BASE + 'studio/',
     k: 'studio 3d installation centrale air comprimé compresseur cuve sécheur azote eau glacée vide catalogue plan rendu isométrique métré chiffrage dxf autocad fiche client',
     tag: 'Centrales en 3D',
     p: 'Construire une centrale en 3D de A à Z : catalogue d’équipements, tuyauterie, métré, chiffrage, calculs et fiche client.',
@@ -48,7 +47,7 @@
     if (!off) return false;
     var a = document.createElement('a');
     a.className = 'card';
-    a.href = STUDIO.href; a.target = '_blank'; a.rel = 'noopener';
+    a.href = STUDIO.href;
     a.setAttribute('data-k', STUDIO.k);
     a.innerHTML = off.innerHTML;
     a.querySelector('.tag').textContent = STUDIO.tag;
