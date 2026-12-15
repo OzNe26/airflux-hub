@@ -108,6 +108,7 @@ tr.h td{font-weight:700;color:var(--mut);font-size:11px;text-transform:uppercase
 #vl path{fill:#e8332a;opacity:0;transform:translateX(-60px);transition:opacity .3s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 #vl.on path{opacity:1;transform:none}
 #vl path:nth-child(1){transition-delay:.02s}#vl path:nth-child(2){transition-delay:.1s}#vl path:nth-child(3){transition-delay:.18s}
+#aB button{flex:1 1 130px;padding:10px}#aB .go{background:var(--acc);border-color:var(--acc);color:#fff}@media(max-width:1180px){.lg{display:none}}
 #tabs button{font-size:12px;padding:11px 2px}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}.seg button{flex:1;border:0;background:#fff;padding:9px;font-weight:700;font-size:13px;color:var(--mut)}.seg button.on{background:var(--ink);color:#fff}.seg+h4{margin-top:0}
 #catG button{padding:5px 9px}#catG button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -153,6 +154,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <input id="pname" value="Nouvelle installation" aria-label="Nom du projet">
   <button class="hb opt" id="bUndo" title="Annuler">↶</button>
   <button class="hb opt" id="bRedo" title="Rétablir">↷</button>
+  <button class="hb opt" id="bNew" title="Commencer une nouvelle installation">+ Nouvelle<span class="lg"> installation</span></button>
+  <button class="hb opt" id="bZero" title="Vider le local et recommencer">Remettre à zéro</button>
   <button class="hb" id="bProj">Projets</button>
   <button class="hb opt" id="bSave">Enregistrer</button>
   <button class="hb pri" id="bImg">⬇ Exporter</button>
@@ -286,11 +289,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div id="pTabs" hidden><button data-p="me" class="on">Mes projets</button><button data-p="team">Équipe</button></div>
   <button class="big" id="pShare" style="margin:0 0 8px" hidden></button>
   <div id="pList"></div>
-  <div class="frow"><button id="pSv">Enregistrer le projet ouvert</button><button id="pNew">+ Nouveau projet vide</button></div>
+  <div class="frow"><button id="pSv">Enregistrer le projet ouvert</button><button id="pNew">+ Nouvelle installation</button><button id="pZero">Remettre à zéro</button></div>
   <div class="frow"><button id="pExp">⬇ Exporter (.json)</button><button id="pImp">⬆ Importer (.json)</button></div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
   <div class="small" id="pNote"></div>
   <div class="frow"><button id="pClose">Fermer</button></div>
+</div></div>
+
+<div class="modal" id="mAsk"><div class="mbox" role="alertdialog" aria-labelledby="aT">
+  <h3 id="aT"></h3><div id="aM" style="font-size:14px;line-height:1.5"></div>
+  <div class="frow" id="aB" style="flex-wrap:wrap"></div>
 </div></div>
 
 <div class="modal" id="mRef"><div class="mbox">
@@ -1037,7 +1045,13 @@ async function saveProject(){S.name=$('pname').value.trim()||'Installation';if(!
   catch(e){toast(e.code==='quota_exceeded'?'Espace plein : supprime d\'anciens projets':'Échec de l\'enregistrement');}}
 $('bProj').onclick=()=>openProjects();$('pClose').onclick=()=>$('mProj').classList.remove('on');
 $('bSave').onclick=saveProject;$('pSv').onclick=async()=>{await saveProject();openProjects();};
-$('pNew').onclick=()=>{snapshot();S=blank();curId=null;curTeam=null;$('pname').value=S.name;sel=null;setView('iso');renderAll();$('mProj').classList.remove('on');};
+const filled=()=>CATS.some(c=>S[c].length);
+function ask(title,msg,btns){$('aT').textContent=title;$('aM').textContent=msg;const B=$('aB');B.innerHTML='';btns.concat([['Annuler',()=>{}]]).forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.className='go';b.onclick=async()=>{$('mAsk').classList.remove('on');await f();};B.appendChild(b);});$('mProj').classList.remove('on');$('mAsk').classList.add('on');B.firstChild.focus();}
+function newInstall(){stopTool(true);snapshot();S=blank();curId=null;curTeam=null;$('pname').value=S.name;sel=null;dirty=false;setView('iso');renderAll();showTab('cat');$('mProj').classList.remove('on');toast('Nouvelle installation : règle ton local pour commencer');}
+function askNew(){if(!filled()||(curId&&!dirty)){newInstall();return;}ask('Nouvelle installation','« '+S.name+' » n\'est pas enregistrée. Veux-tu la garder dans tes projets avant de commencer ?',[['Enregistrer et commencer',async()=>{await saveProject();if(!dirty)newInstall();}],['Commencer sans enregistrer',newInstall]]);}
+function zero(){stopTool(true);snapshot();const n=blank();n.name=S.name;n.building=JSON.parse(JSON.stringify(S.building));S=n;sel=null;dirty=true;setView('iso');renderAll();showTab('cat');toast('Installation remise à zéro. ↶ pour revenir en arrière');}
+function askZero(){if(!filled()){$('mProj').classList.remove('on');toast('Le local est déjà vide');return;}ask('Remettre à zéro ?','Tous les équipements, tuyaux, gaines et zones sont retirés. Le local garde ses dimensions, et ↶ permet de revenir en arrière.',[['Remettre à zéro',zero]]);}
+$('bNew').onclick=$('pNew').onclick=askNew;$('bZero').onclick=$('pZero').onclick=askZero;
 $('pExp').onclick=()=>save(safeName()+'.json',JSON.stringify(S,null,1));
 $('pImp').onclick=()=>$('impFile').click();
 $('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;try{const j=JSON.parse(await f.text());snapshot();S=normalize(j.scene||j);curId=null;curTeam=null;$('pname').value=S.name;setView('iso');renderAll();$('mProj').classList.remove('on');toast('Projet importé ✓');}catch(e){toast('Fichier JSON invalide');}$('impFile').value='';};
