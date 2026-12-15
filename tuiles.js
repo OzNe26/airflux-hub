@@ -188,6 +188,87 @@
     try { localStorage.setItem('airflux_icones_v1', JSON.stringify(m)); } catch (e) {}
   }
 
+  /* Cloche des nouveautés (accueil) : liste lue dans nouveautes.json, pastille = nombre de nouveautés non lues */
+  var CLE_VU = 'airflux_nouveautes_vu';
+  function cloche() {
+    if (document.getElementById('bell')) return true;
+    var gear = document.getElementById('gear');
+    if (!gear) return false;
+    var b = document.createElement('button');
+    b.id = 'bell'; b.type = 'button'; b.className = gear.className; b.title = 'Nouveautés';
+    b.setAttribute('aria-label', 'Nouveautés');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bdot" hidden></span>';
+    gear.parentNode.insertBefore(b, gear);
+    var st = document.createElement('style');
+    st.textContent =
+      '#bell{position:relative}' +
+      '#bell .bdot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e8332a;color:#fff;font:800 10.5px/18px Montserrat,sans-serif;text-align:center;box-shadow:0 0 0 2px #1e3560}' +
+      '#bell.ring svg{animation:bellRing 1s ease 1}' +
+      '@keyframes bellRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}}' +
+      '#bellPanel{position:fixed;z-index:3000;width:360px;max-width:calc(100vw - 24px);max-height:min(70vh,560px);display:flex;flex-direction:column;background:#fff;color:#14213a;border-radius:16px;box-shadow:0 18px 50px rgba(18,27,56,.28);overflow:hidden;font-family:Montserrat,system-ui,sans-serif;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s}' +
+      '#bellPanel.on{opacity:1;transform:none}' +
+      '#bellPanel.dk{background:#17213a;color:#e8edf6}' +
+      '#bellPanel .bh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(127,140,170,.22)}' +
+      '#bellPanel .bh b{font-size:15px;font-weight:800}' +
+      '#bellPanel .bh button{border:0;background:transparent;color:inherit;opacity:.6;font:700 12px Montserrat,sans-serif;cursor:pointer}' +
+      '#bellPanel .bl{overflow:auto;padding:6px 0}' +
+      '#bellPanel .bi{display:block;padding:11px 16px;text-decoration:none;color:inherit;position:relative}' +
+      '#bellPanel a.bi:hover{background:rgba(127,140,170,.1)}' +
+      '#bellPanel .bi.new::before{content:"";position:absolute;left:6px;top:17px;width:6px;height:6px;border-radius:50%;background:#e8332a}' +
+      '#bellPanel .bd{font-size:11px;font-weight:700;letter-spacing:.04em;opacity:.55}' +
+      '#bellPanel .bt{font-size:14px;font-weight:800;margin:2px 0 3px}' +
+      '#bellPanel .bx{font-size:12.5px;line-height:1.45;opacity:.75}' +
+      '#bellPanel .bo{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:#e8332a}' +
+      '#bellPanel .bv{padding:22px 16px;text-align:center;font-size:13px;opacity:.6}';
+    document.head.appendChild(st);
+
+    var items = [], panel = null;
+    function vu() { try { return localStorage.getItem(CLE_VU) || ''; } catch (e) { return ''; } }
+    function badge() {
+      var v = vu(), n = items.filter(function (it) { return it.id > v; }).length, d = b.querySelector('.bdot');
+      d.hidden = !n; d.textContent = n > 9 ? '9+' : n;
+      if (n) { b.classList.add('ring'); setTimeout(function () { b.classList.remove('ring'); }, 1100); }
+    }
+    function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function fermer() {
+      if (!panel) return;
+      var p = panel; panel = null; p.classList.remove('on');
+      setTimeout(function () { p.remove(); }, 180);
+      document.removeEventListener('mousedown', dehors, true);
+      document.removeEventListener('keydown', echap);
+    }
+    function dehors(e) { if (panel && !panel.contains(e.target) && !b.contains(e.target)) fermer(); }
+    function echap(e) { if (e.key === 'Escape') fermer(); }
+    function ouvrir() {
+      var v = vu();
+      panel = document.createElement('div'); panel.id = 'bellPanel';
+      var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255];
+      if ((+bg[0] + +bg[1] + +bg[2]) / 3 < 90) panel.classList.add('dk');
+      panel.innerHTML = '<div class="bh"><b>Nouveautés</b><button type="button">Fermer</button></div><div class="bl">' +
+        (items.length ? items.map(function (it) {
+          var tag = it.lien ? 'a' : 'div', href = it.lien ? ' href="' + esc(new URL(it.lien, BASE).href) + '"' : '';
+          return '<' + tag + ' class="bi' + (it.id > v ? ' new' : '') + '"' + href + '><div class="bd">' + esc(it.date) + '</div><div class="bt">' + esc(it.titre) + '</div><div class="bx">' + esc(it.texte) + '</div>' + (it.lien ? '<span class="bo">Ouvrir →</span>' : '') + '</' + tag + '>';
+        }).join('') : '<div class="bv">Aucune nouveauté pour le moment.</div>') + '</div>';
+      document.body.appendChild(panel);
+      var r = b.getBoundingClientRect(), w = panel.offsetWidth;
+      panel.style.top = (r.bottom + 10) + 'px';
+      panel.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
+      requestAnimationFrame(function () { if (panel) panel.classList.add('on'); });
+      panel.querySelector('.bh button').addEventListener('click', fermer);
+      document.addEventListener('mousedown', dehors, true);
+      document.addEventListener('keydown', echap);
+      if (items[0]) { try { localStorage.setItem(CLE_VU, items[0].id); } catch (e) {} }
+      badge();
+    }
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (panel) fermer(); else ouvrir(); });
+    addEventListener('resize', fermer);
+    fetch(BASE + 'nouveautes.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      items = (d && d.items || []).slice().sort(function (x, y) { return x.id < y.id ? 1 : -1; });
+      badge();
+    }).catch(function () {});
+    return true;
+  }
+
   var tries = 0;
   (function run() {
     studio();
@@ -195,7 +276,8 @@
     var sec = section();
     if (sec) compteurs();
     icones();
-    if ((ok && sec) || ++tries > 40) return;
+    var bell = cloche();
+    if ((ok && sec && bell) || ++tries > 40) return;
     setTimeout(run, 150);
   })();
 })();
