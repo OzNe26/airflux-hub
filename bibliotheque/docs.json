@@ -1,5 +1,5 @@
 {
- "maj": "2026-11-18",
+ "maj": "2026-12-15",
  "docs": [
   {
    "id": "10-raisons",
@@ -11,6 +11,19 @@
    "tags": [
     "Argumentaire",
     "Plaquette"
+   ]
+  },
+  {
+   "id": "argumentaire-location",
+   "titre": "Argumentaire location – Région Est",
+   "cat": "commercial",
+   "type": "lien",
+   "url": "argumentaire-location/",
+   "desc": "La location comme levier de vente : le réflexe, le bon discours, les offres de financement (taux 0 %, paiement différé) et les réponses aux objections.",
+   "tags": [
+    "Argumentaire",
+    "Location",
+    "Objections"
    ]
   },
   {

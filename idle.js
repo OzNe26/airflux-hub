@@ -66,6 +66,6 @@
   if (p !== '/airflux-hub/' || document.getElementById('airfluxTuiles')) return;
   var s = document.createElement('script');
   s.id = 'airfluxTuiles';
-  s.src = '/airflux-hub/tuiles.js?v=8';
+  s.src = '/airflux-hub/tuiles.js?v=9';
   document.head.appendChild(s);
 })();
