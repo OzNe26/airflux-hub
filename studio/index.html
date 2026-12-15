@@ -154,8 +154,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <input id="pname" value="Nouvelle installation" aria-label="Nom du projet">
   <button class="hb opt" id="bUndo" title="Annuler">↶</button>
   <button class="hb opt" id="bRedo" title="Rétablir">↷</button>
-  <button class="hb opt" id="bNew" title="Commencer une nouvelle installation">+ Nouvelle<span class="lg"> installation</span></button>
-  <button class="hb opt" id="bZero" title="Vider le local et recommencer">Remettre à zéro</button>
   <button class="hb" id="bProj">Projets</button>
   <button class="hb opt" id="bSave">Enregistrer</button>
   <button class="hb pri" id="bImg">⬇ Exporter</button>
@@ -1051,7 +1049,7 @@ function newInstall(){stopTool(true);snapshot();S=blank();curId=null;curTeam=nul
 function askNew(){if(!filled()||(curId&&!dirty)){newInstall();return;}ask('Nouvelle installation','« '+S.name+' » n\'est pas enregistrée. Veux-tu la garder dans tes projets avant de commencer ?',[['Enregistrer et commencer',async()=>{await saveProject();if(!dirty)newInstall();}],['Commencer sans enregistrer',newInstall]]);}
 function zero(){stopTool(true);snapshot();const n=blank();n.name=S.name;n.building=JSON.parse(JSON.stringify(S.building));S=n;sel=null;dirty=true;setView('iso');renderAll();showTab('cat');toast('Installation remise à zéro. ↶ pour revenir en arrière');}
 function askZero(){if(!filled()){$('mProj').classList.remove('on');toast('Le local est déjà vide');return;}ask('Remettre à zéro ?','Tous les équipements, tuyaux, gaines et zones sont retirés. Le local garde ses dimensions, et ↶ permet de revenir en arrière.',[['Remettre à zéro',zero]]);}
-$('bNew').onclick=$('pNew').onclick=askNew;$('bZero').onclick=$('pZero').onclick=askZero;
+$('pNew').onclick=askNew;$('pZero').onclick=askZero;
 $('pExp').onclick=()=>save(safeName()+'.json',JSON.stringify(S,null,1));
 $('pImp').onclick=()=>$('impFile').click();
 $('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;try{const j=JSON.parse(await f.text());snapshot();S=normalize(j.scene||j);curId=null;curTeam=null;$('pname').value=S.name;setView('iso');renderAll();$('mProj').classList.remove('on');toast('Projet importé ✓');}catch(e){toast('Fichier JSON invalide');}$('impFile').value='';};
