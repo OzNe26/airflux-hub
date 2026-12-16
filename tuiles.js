@@ -122,6 +122,8 @@
     var s = modele.cloneNode(true);
     s.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
     s.id = FIN.id;
+    s.setAttribute('data-sec', s.getAttribute('data-sec') || '');
+    s.dataset.id = FIN.titre; // sinon la copie garde le nom de la section modèle
     var grid = s.querySelector('.grid');
     if (!grid) return false;
     grid.innerHTML = '';
@@ -284,6 +286,94 @@
     return true;
   }
 
+  /* Paramètres > Affichage : le panneau d'origine ne connaît que les sections de l'accueil chiffré.
+     On reprend ici la liste pour y inclure toutes les sections présentes (dont celles ajoutées par ce fichier).
+     Mêmes réglages enregistrés : airflux_hub_layout_v1 = { order, hide, dark }. */
+  var CLE_LAY = 'airflux_hub_layout_v1';
+  function layLire() {
+    var l = null; try { l = JSON.parse(localStorage.getItem(CLE_LAY)); } catch (e) {}
+    l = l || {};
+    return { order: Array.isArray(l.order) ? l.order : [], hide: Array.isArray(l.hide) ? l.hide : [], dark: !!l.dark };
+  }
+  function layEcrire(l) { try { localStorage.setItem(CLE_LAY, JSON.stringify(l)); } catch (e) {} }
+  function secs() { return Array.prototype.slice.call(document.querySelectorAll('main [data-sec]')); }
+  function secId(s) {
+    if (!s.dataset.id) { var h = s.querySelector('h2'); s.dataset.id = h ? h.textContent.trim() : s.id; }
+    return s.dataset.id;
+  }
+  // ordre enregistré ; une section encore inconnue se place juste avant celle qui la suit dans la page
+  function layOrdre(l) {
+    var ids = secs().map(secId);
+    var o = l.order.filter(function (x, i) { return ids.indexOf(x) >= 0 && l.order.indexOf(x) === i; });
+    for (var i = ids.length - 1; i >= 0; i--) {
+      if (o.indexOf(ids[i]) >= 0) continue;
+      var k = i + 1 < ids.length ? o.indexOf(ids[i + 1]) : -1;
+      if (k < 0) o.push(ids[i]); else o.splice(k, 0, ids[i]);
+    }
+    return o;
+  }
+  function layAppliquer(l) {
+    var par = {}, o = layOrdre(l), fin = document.getElementById('empty');
+    secs().forEach(function (s) { par[secId(s)] = s; });
+    o.forEach(function (id) {
+      var s = par[id], p = s.parentNode;
+      s.hidden = l.hide.indexOf(id) >= 0;
+      p.insertBefore(s, fin && fin.parentNode === p ? fin : null);
+    });
+    document.body.classList.toggle('dark', l.dark);
+    (window.__hubCars || []).forEach(function (f) { try { f(); } catch (e) {} });
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
+  function reglages() {
+    var L = document.getElementById('afL'), dark = document.getElementById('afDark'),
+      rst = document.getElementById('afRst'), tab = document.querySelector('.stt [data-t="af"]');
+    if (!L || !dark || !rst || !tab) return false;
+    if (L.dataset.toutes) return true;
+    L.dataset.toutes = '1';
+    function maj(l) { layEcrire(l); layAppliquer(l); dessiner(); }
+    function bouton(txt, titre, off, clic) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ib'; b.textContent = txt; b.title = titre;
+      b.setAttribute('aria-label', titre); b.disabled = off; b.onclick = clic;
+      return b;
+    }
+    function dessiner() {
+      var l = layLire(), o = layOrdre(l);
+      dark.checked = l.dark;
+      L.innerHTML = '';
+      o.forEach(function (id, i) {
+        var cache = l.hide.indexOf(id) >= 0;
+        var d = document.createElement('div'); d.className = 'so' + (cache ? ' dim' : '');
+        var c = document.createElement('input'); c.type = 'checkbox'; c.className = 'tg'; c.checked = !cache;
+        c.title = 'Afficher'; c.setAttribute('aria-label', 'Afficher ' + id);
+        c.onchange = function () {
+          var n = layLire(); n.hide = n.hide.filter(function (x) { return x !== id; });
+          if (!c.checked) n.hide.push(id);
+          maj(n);
+        };
+        var t = document.createElement('span'); t.textContent = id;
+        function bouge(v) { return function () { var n = layLire(), q = layOrdre(n); q[i] = q[i + v]; q[i + v] = id; n.order = q; maj(n); }; }
+        d.appendChild(c); d.appendChild(t);
+        d.appendChild(bouton('\u2191', 'Monter', !i, bouge(-1)));
+        d.appendChild(bouton('\u2193', 'Descendre', i === o.length - 1, bouge(1)));
+        L.appendChild(d);
+      });
+    }
+    dark.onchange = function () { var l = layLire(); l.dark = dark.checked; maj(l); };
+    var origine = rst.onclick;
+    rst.onclick = function (e) {
+      var d = layLire().dark;
+      if (origine) origine.call(rst, e); // remet l'ordre des sections de l'accueil chiffré
+      var f = document.getElementById(FIN.id), dim = carte(BASE + 'dimensionnement/'), tec = dim && dim.closest('[data-sec]');
+      if (f && tec && tec !== f) tec.parentNode.insertBefore(f, tec); // Finance juste au-dessus de Technique
+      maj({ order: [], hide: [], dark: d });
+    };
+    tab.addEventListener('click', dessiner); // après le dessin d'origine
+    layAppliquer(layLire());
+    dessiner();
+    return true;
+  }
+
   var tries = 0;
   (function run() {
     studio();
@@ -291,9 +381,10 @@
     var dim = regroupe();
     var sec = section();
     if (sec) compteurs();
+    var reg = sec && reglages();
     icones();
     var bell = cloche();
-    if ((ok && sec && bell && dim) || ++tries > 40) return;
+    if ((ok && sec && bell && dim && reg) || ++tries > 40) return;
     setTimeout(run, 150);
   })();
 })();
