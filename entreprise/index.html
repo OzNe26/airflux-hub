@@ -712,7 +712,6 @@ function renderFiche(){
     <a class="lk" href="https://www.societe.com/cgi-bin/search?champs=${e.siren}" target="_blank" rel="noopener">Societe.com</a>
     <a class="lk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.nom_complet+' '+(s.adresse||''))}" target="_blank" rel="noopener">Google Maps</a>
     <a class="lk" href="https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent('maintenance '+e.nom_complet)}" target="_blank" rel="noopener">Responsable maintenance sur LinkedIn</a>
-    <a class="lk" href="../rdv/?n=${encodeURIComponent(e.nom_complet)}">Préparer un rendez-vous</a>
     <a class="lk" href="../tournee/?rdv=${encodeURIComponent(e.nom_complet)}&lat=${s.latitude||''}&lon=${s.longitude||''}">Préparer une tournée autour</a>
   </div></div>`;
   $('cpF').onclick=()=>copyText(ficheText(),'Fiche copiée');

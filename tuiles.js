@@ -294,8 +294,8 @@
     return true;
   }
 
-  /* Outils retirés de l'accueil (leurs adresses renvoient vers l'outil qui les remplace) */
-  var RETIRES = ['/relances/'];
+  /* Outils retirés de l'accueil (leurs adresses renvoient ailleurs) ; à appeler après add(), qui se repère sur la tuile /rdv/ */
+  var RETIRES = ['/relances/', '/rdv/'];
   function retire() {
     document.querySelectorAll('a.card').forEach(function (a) {
       var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }

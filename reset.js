@@ -12,7 +12,6 @@
     '/airflux-hub/froid/': ['airflux_froid_v1'],
     '/airflux-hub/tournee/': ['airflux_tournee_v1'],
     '/airflux-hub/questions/': ['airflux_questions_v1'],
-    '/airflux-hub/rdv/': [],
     '/airflux-hub/entreprise/': [],
     '/airflux-hub/trame/': [],
     '/airflux-hub/objections/': [],
