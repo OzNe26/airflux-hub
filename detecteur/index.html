@@ -408,7 +408,7 @@ $('dOk').onclick=()=>{const e=CUR;if(!e)return;const s=est(e),ac=e.activite_prin
   let R=[];try{R=JSON.parse(localStorage.getItem('airflux_relances_v1')||'[]')}catch(_){}
   const note=['Trouvé avec le détecteur de prospects',NAF[ac]||ac,TR[tr],s.adresse,'SIREN '+e.siren].filter(Boolean).join(' · ');
   R.push({id:uid(),created:iso(new Date()),done:null,ev:[{d:iso(new Date()),t:'cree'}],st:'pr',hist:[],n:e.nom_complet,c:'',p:'',d:$('dD').value||addWork(1),h:'',m:$('dM').value||'Premier appel',note:note.slice(0,600),s:'pr',ref:'',v:s.libelle_commune||'',cp:s.code_postal||'',co:''});
-  try{localStorage.setItem('airflux_relances_v1',JSON.stringify(R));DONE[e.siren]=iso(new Date());localStorage.setItem(DK,JSON.stringify(DONE));toast('Relance créée dans le Suivi des relances')}catch(_){toast('Impossible d’enregistrer la relance')}
+  try{localStorage.setItem('airflux_relances_v1',JSON.stringify(R));DONE[e.siren]=iso(new Date());localStorage.setItem(DK,JSON.stringify(DONE));toast('Relance créée dans le Suivi prospection')}catch(_){toast('Impossible d’enregistrer la relance')}
   $('dlg').classList.remove('on');draw()};
 
 /* ---------- Export ---------- */

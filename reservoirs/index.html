@@ -487,7 +487,7 @@ function drawOut(){
     </div>`}).join('');
   const has=R.some(r=>r.ev.length);
   const so=S.n?encodeURIComponent(S.n):'';
-  $('acts').innerHTML=has?`<button class="btn p" id="aCall">Copier l’argument d’appel</button><button class="btn g" id="aMail">Copier l’e-mail au client</button>${so?`<a class="btn g" href="../relances/?n=${so}">Créer une relance</a>`:''}<button class="btn g" id="aIcs">Rappel dans l’agenda</button><button class="btn g" id="aPrint">Fiche PDF / imprimer</button>`:'';
+  $('acts').innerHTML=has?`<button class="btn p" id="aCall">Copier l’argument d’appel</button><button class="btn g" id="aMail">Copier l’e-mail au client</button>${so?`<a class="btn g" href="../suivi/?n=${so}">Noter dans le suivi</a>`:''}<button class="btn g" id="aIcs">Rappel dans l’agenda</button><button class="btn g" id="aPrint">Fiche PDF / imprimer</button>`:'';
   if(!has)return;
   $('aCall').onclick=()=>copyText(callText(R),'Argument copié');
   $('aMail').onclick=()=>copyText(mailText(R),'E-mail copié, colle-le dans Outlook');
