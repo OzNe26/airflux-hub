@@ -2,6 +2,13 @@
  "_aide": "Liste des nouveautés affichée par la cloche de l'accueil du hub. Ajouter les nouvelles entrées EN HAUT, avec un id unique et croissant (date + lettre).",
  "items": [
   {
+   "id": "2026-12-17a",
+   "date": "17/12/2026",
+   "titre": "Suivi prospection",
+   "texte": "Notez vos appels, suivez vos objectifs (appels, RDV, devis, nouveaux clients) et copiez votre bilan. Relié aux Relances.",
+   "lien": "suivi/"
+  },
+  {
    "id": "2026-12-15g",
    "date": "15/12/2026",
    "titre": "Studio 3D : choix de la marque",

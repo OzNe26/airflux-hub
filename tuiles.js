@@ -28,6 +28,14 @@
       h3: 'Audit salle des compresseurs', tag: 'Sur place · Photos',
       p: 'Tu fais le tour du local point par point avec photos : les pistes d’amélioration, le rapport PDF pour le client et la note Salesforce se font tout seuls.',
       chips: ['Checklist', 'Rapport PDF', 'Salesforce']
+    },
+    {
+      href: BASE + 'suivi/', after: '/rdv/',
+      k: 'suivi prospection objectifs appels rdv rendez-vous devis clients bilan statistiques tableau de bord avance retard relances 2027',
+      ico: '<svg viewBox="0 0 64 64"><defs><linearGradient id="gsu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5fa8"/><stop offset="1" stop-color="#1e3560"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#gsu1)"/><rect x="14" y="36" width="8" height="14" rx="2.5" fill="#9fb3db"/><rect x="28" y="27" width="8" height="23" rx="2.5" fill="#fff"/><rect x="42" y="18" width="8" height="32" rx="2.5" fill="#fff"/><path d="M12 24h40" stroke="#e8332a" stroke-width="3.5" stroke-linecap="round"/></svg>',
+      h3: 'Suivi prospection', tag: 'Appels · Objectifs',
+      p: 'Note chaque appel en quelques secondes, suis tes objectifs de la semaine et du mois, et sors ton bilan.',
+      chips: ['Objectifs', 'Rappels', 'Bilan']
     }
   ];
 
